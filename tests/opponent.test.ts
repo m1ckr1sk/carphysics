@@ -84,22 +84,30 @@ describe('rival runs', () => {
 describe('race outcome', () => {
   const telemetry = { ...createTelemetry(), elapsedMs: 15_000, distanceMeters: 402, speedKph: 138 }
 
+  const quarterMile = { lengthMeters: 402, purseMultiplier: 1 }
   const rookie = { payoutMultiplier: 1, reputation: 5 }
   const champion = { payoutMultiplier: 3, reputation: 40 }
 
   it('gives the win to the lower time, and a dead heat to the player', () => {
-    expect(decideRace(telemetry, 15_400, 402, rookie)).toEqual({
+    expect(decideRace(telemetry, 15_400, quarterMile, rookie)).toEqual({
       won: true, marginMs: 400, cashWon: 5166, reputationWon: 5,
     })
-    expect(decideRace(telemetry, 15_000, 402, rookie).won).toBe(true)
-    expect(decideRace(telemetry, null, 402, rookie)).toMatchObject({ won: true, marginMs: null })
+    expect(decideRace(telemetry, 15_000, quarterMile, rookie).won).toBe(true)
+    expect(decideRace(telemetry, null, quarterMile, rookie)).toMatchObject({ won: true, marginMs: null })
+  })
+
+  it('pays more on longer tracks, to the winner and the loser', () => {
+    const halfMile = { lengthMeters: 804, purseMultiplier: 1.4 }
+    const run = { ...telemetry, distanceMeters: 804 }
+    expect(decideRace(run, 15_400, halfMile, rookie).cashWon).toBe(Math.round(5166 * 1.4))
+    expect(decideRace(run, 14_000, halfMile, rookie).cashWon).toBe(Math.round(5166 * 1.4 * 0.55))
   })
 
   it('pays more for tougher rivals, but only to the winner', () => {
-    expect(decideRace(telemetry, 15_400, 402, champion)).toMatchObject({ cashWon: 15_498, reputationWon: 40 })
-    const lost = decideRace(telemetry, 14_900, 402, champion)
+    expect(decideRace(telemetry, 15_400, quarterMile, champion)).toMatchObject({ cashWon: 15_498, reputationWon: 40 })
+    const lost = decideRace(telemetry, 14_900, quarterMile, champion)
     expect(lost).toEqual({ won: false, marginMs: 100, cashWon: 2841, reputationWon: 0 })
-    expect(lost.cashWon).toBeLessThan(decideRace(telemetry, 15_400, 402, rookie).cashWon)
+    expect(lost.cashWon).toBeLessThan(decideRace(telemetry, 15_400, quarterMile, rookie).cashWon)
   })
 })
 

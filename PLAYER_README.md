@@ -53,6 +53,21 @@ From the game flow, select:
 - a race track
 - the race mode or prep screen
 
+#### Tracks
+
+Pick a track at the top of race prep with the arrow buttons. Each has its own length, surface and scenery, and longer tracks pay more.
+
+| Track | Length | Conditions | Prize money |
+| --- | --- | --- | --- |
+| Harbour Docks | 201m | Wet, so less grip at launch | 0.75x |
+| Foundry Row | 305m | Hot tarmac, a little more grip | 0.9x |
+| Industrial Raceway | 402m | Dry | 1x |
+| Frozen Rail Yard | 500m | Icy and cold, so less grip and more drag | 1.15x |
+| Desert Airstrip | 804m | Thin air, so less drag at speed | 1.4x |
+| Ring Road | 1000m | A test of top speed | 1.6x |
+
+Short tracks reward reactions and launch grip. Long tracks reward power and aero. Every rival races on whichever track you pick.
+
 ### 2. Start the race
 
 Tap or click the start button on the race prep screen. The start lights go red, amber, then green.

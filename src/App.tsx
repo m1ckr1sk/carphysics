@@ -36,6 +36,7 @@ const App = () => {
   const pickRival = useLeagueStore((state) => state.pickRival)
 
   const selectedTrackId = useRaceStore((state) => state.selectedTrackId)
+  const setSelectedTrack = useRaceStore((state) => state.setSelectedTrack)
   const raceStatus = useRaceStore((state) => state.status)
   const telemetry = useRaceStore((state) => state.telemetry)
   const throttlePressed = useRaceStore((state) => state.throttlePressed)
@@ -97,6 +98,7 @@ const App = () => {
           ladder={getLadder(beatenRivalIds)}
           rival={nextRival}
           onPickRival={pickRival}
+          onPickTrack={setSelectedTrack}
           config={screenConfig}
           selectedCar={selectedCar}
           selectedTrack={selectedTrack}

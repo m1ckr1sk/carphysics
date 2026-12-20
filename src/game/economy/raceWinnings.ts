@@ -10,8 +10,10 @@ interface RunSummary {
 
 interface RaceStakes {
   won: boolean
-  /** How much more than the basic purse this rival is worth. */
+  /** How much more than the basic purse this rival is worth, to the winner only. */
   payoutMultiplier: number
+  /** How much more this track pays, to winner and loser alike. */
+  trackMultiplier?: number
 }
 
 /**
@@ -21,9 +23,9 @@ interface RaceStakes {
 export const calculateRaceWinnings = (
   run: RunSummary,
   trackLengthMeters: number,
-  { won, payoutMultiplier }: RaceStakes,
+  { won, payoutMultiplier, trackMultiplier = 1 }: RaceStakes,
 ): number => {
   const basicPurse =
     (run.distanceMeters / Math.max(trackLengthMeters, 1)) * FULL_DISTANCE_WINNINGS + run.speedKph * WINNINGS_PER_KPH
-  return Math.max(MINIMUM_WINNINGS, Math.round(basicPurse * (won ? payoutMultiplier : LOSER_SHARE)))
+  return Math.max(MINIMUM_WINNINGS, Math.round(basicPurse * trackMultiplier * (won ? payoutMultiplier : LOSER_SHARE)))
 }

@@ -73,9 +73,8 @@ const beginFrameLoop = (
     if (status === 'finished') {
       // The loop ends here, so each race is recorded exactly once.
       const { selectedTrackId, opponent, opponentRun } = get()
-      const { lengthMeters } = trackCatalogById[selectedTrackId]
       if (opponent) {
-        const outcome = decideRace(telemetry, opponentRun?.finishMs ?? null, lengthMeters, opponent)
+        const outcome = decideRace(telemetry, opponentRun?.finishMs ?? null, trackCatalogById[selectedTrackId], opponent)
         usePlayerStore.getState().recordRace(outcome)
         returnNitrous(telemetry.nitrousCharge)
         const promotion = outcome.won ? useLeagueStore.getState().recordWin(opponent.id) : null

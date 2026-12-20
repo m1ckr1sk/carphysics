@@ -1,3 +1,4 @@
+import type { TrackDefinition } from '../../data/tracks/tracks.js'
 import type { OpponentDefinition } from '../../data/opponents/opponents.js'
 import { calculateRaceWinnings } from '../economy/raceWinnings.js'
 import type { RaceTelemetry } from './types.js'
@@ -14,14 +15,14 @@ export interface RaceOutcome {
 export const decideRace = (
   telemetry: RaceTelemetry,
   rivalFinishMs: number | null,
-  trackLengthMeters: number,
+  { lengthMeters, purseMultiplier }: Pick<TrackDefinition, 'lengthMeters' | 'purseMultiplier'>,
   { payoutMultiplier, reputation }: Pick<OpponentDefinition, 'payoutMultiplier' | 'reputation'>,
 ): RaceOutcome => {
   const won = rivalFinishMs === null || telemetry.elapsedMs <= rivalFinishMs
   return {
     won,
     marginMs: rivalFinishMs === null ? null : Math.abs(rivalFinishMs - telemetry.elapsedMs),
-    cashWon: calculateRaceWinnings(telemetry, trackLengthMeters, { won, payoutMultiplier }),
+    cashWon: calculateRaceWinnings(telemetry, lengthMeters, { won, payoutMultiplier, trackMultiplier: purseMultiplier }),
     reputationWon: won ? reputation : 0,
   }
 }

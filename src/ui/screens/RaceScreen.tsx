@@ -63,6 +63,7 @@ export const RaceScreen = ({
         telemetry={telemetry}
         status={raceStatus}
         throttlePressed={throttlePressed}
+        trackId={selectedTrack.id}
         trackLengthMeters={selectedTrack.lengthMeters}
         rival={{ ...opponent, run: opponentRun }}
       />

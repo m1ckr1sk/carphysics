@@ -65,7 +65,7 @@ export const GarageScreen = ({
           ))}
           {cleanRunMs !== null && (
             <p className="spec-meter">
-              <span>Clean run, no nitrous</span>
+              <span>Clean run at {selectedTrack.name}</span>
               <strong>{formatSeconds(cleanRunMs)}s</strong>
             </p>
           )}

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import type { OpponentDefinition } from '../../data/opponents/opponents'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
-import type { TrackDefinition } from '../../data/tracks/tracks'
+import type { TrackDefinition, TrackId } from '../../data/tracks/tracks'
 import type { Rung } from '../../game/league/ladder'
 import { getRivalCar, projectRivalMs } from '../../game/ai/opponent'
 import { canBoost } from '../../game/race/nitrous'
@@ -12,6 +12,7 @@ import { countStages, type TunedCar, type UpgradeLevels } from '../../game/upgra
 
 import { ActionButtons } from '../components/ActionButtons'
 import { RaceScene } from '../components/RaceScene'
+import { TrackPicker } from '../components/TrackPicker'
 import { RivalLadder } from '../components/RivalLadder'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { formatSeconds } from '../format'
@@ -33,6 +34,7 @@ interface RacePrepScreenProps {
   rival: OpponentDefinition
   nitrousCharge: number
   onPickRival: (id: string) => void
+  onPickTrack: (id: TrackId) => void
   onAction: (action: ScreenActionConfig) => void
 }
 
@@ -44,6 +46,7 @@ export const RacePrepScreen = ({
   rival,
   nitrousCharge,
   onPickRival,
+  onPickTrack,
   onAction,
 }: RacePrepScreenProps) => {
   const projectedMs = useMemo(
@@ -57,7 +60,7 @@ export const RacePrepScreen = ({
     <section className="screen-layout">
       <ScreenHeader
         title={config.title}
-        subtitle={`${selectedTrack.name}, ${selectedTrack.lengthMeters}m`}
+        subtitle={selectedTrack.locationLabel}
       />
 
       <div className="showcase showcase--compact">
@@ -69,10 +72,13 @@ export const RacePrepScreen = ({
           telemetry={STAGED_TELEMETRY}
           status="idle"
           throttlePressed={false}
+          trackId={selectedTrack.id}
           trackLengthMeters={selectedTrack.lengthMeters}
           rival={{ ...rival, run: null }}
         />
       </div>
+
+      <TrackPicker track={selectedTrack} onPick={onPickTrack} />
 
       <RivalLadder ladder={ladder} selectedId={rival.id} onPick={onPickRival} />
 

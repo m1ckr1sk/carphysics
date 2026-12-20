@@ -337,6 +337,55 @@ button {
   color: var(--orange);
 }
 
+/* Track picker */
+.track-picker {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+}
+
+.track-picker__name {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.track-picker__name strong {
+  color: var(--yellow);
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.track-picker__name span {
+  font-size: 21px;
+}
+
+.track-picker__name small {
+  color: var(--silver);
+  font-size: 18px;
+}
+
+.track-picker__step {
+  min-height: 56px;
+  border: var(--px) solid var(--ink);
+  border-radius: 0;
+  background: var(--silver);
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--chrome),
+    inset calc(var(--px) * -1) -6px 0 var(--gunmetal-light);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 26px;
+}
+
+.track-picker__step:active {
+  box-shadow: inset var(--px) 6px 0 var(--gunmetal-light);
+}
+
 /* League ladder */
 .rival-ladder {
   padding: 8px 18px 12px;
