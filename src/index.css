@@ -1,0 +1,517 @@
+:root {
+  --ink: #0d0e10;
+  --coal: #1b1d20;
+  --gunmetal-dark: #2b2e32;
+  --gunmetal: #42464a;
+  --gunmetal-light: #6b7278;
+  --steel-dark: #3a4d60;
+  --steel: #56708a;
+  --steel-light: #7f99b1;
+  --silver: #a8b1b9;
+  --chrome: #e3e8ec;
+  --orange: #e58828;
+  --orange-dark: #8f4a12;
+  --yellow: #e6bf2a;
+  --nitrous: #41c9ff;
+  --green: #5bea5b;
+  --red: #d83a3a;
+  --px: 3px;
+  --bolt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%230d0e10' d='M1 0h3v1h1v3h-1v1h-3v-1h-1v-3h1z'/%3E%3Cpath fill='%23a8b1b9' d='M1 1h3v3h-3z'/%3E%3Cpath fill='%23e3e8ec' d='M1 1h2v1h-1v1h-1z'/%3E%3Cpath fill='%2342464a' d='M2 2h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  --display: 'Silkscreen', 'Courier New', monospace;
+  --body: 'Jersey 10', 'Trebuchet MS', sans-serif;
+  font-family: var(--body);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  color: var(--chrome);
+  background: var(--coal);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Tread plate floor */
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--coal)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%2326292d' d='M1 5h1v-1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-2zM9 9h2v1h1v1h1v1h1v2h-1v-1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.app-shell {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.screen-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Bolted steel plate: the base for every panel */
+.plate {
+  border: var(--px) solid var(--ink);
+  background:
+    var(--bolt) left 5px top 5px / 10px no-repeat,
+    var(--bolt) right 5px top 5px / 10px no-repeat,
+    var(--bolt) left 5px bottom 5px / 10px no-repeat,
+    var(--bolt) right 5px bottom 5px / 10px no-repeat,
+    var(--gunmetal);
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--gunmetal-light),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--gunmetal-dark);
+}
+
+/* Recessed LED window */
+.readout {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 4px 8px;
+  background: var(--ink);
+  box-shadow: 0 2px 0 var(--gunmetal-light);
+}
+
+.readout small {
+  color: var(--silver);
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.readout strong {
+  color: var(--yellow);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Headers */
+.status-strip {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 0.8fr;
+  gap: 8px;
+  padding: 8px 20px;
+}
+
+.screen-header {
+  padding: 12px 22px;
+  text-align: center;
+}
+
+.screen-header h1 {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 var(--ink);
+}
+
+.screen-subtitle {
+  margin-top: 4px;
+  font-size: 21px;
+}
+
+/* Stepped chrome, banded rather than blended */
+.screen-header--logo {
+  padding: 2px 0 0;
+}
+
+.screen-header--logo h1 {
+  font-size: clamp(40px, 15vw, 72px);
+  line-height: 0.8;
+  color: transparent;
+  background: linear-gradient(
+      180deg,
+      var(--chrome) 0 34%,
+      var(--silver) 34% 46%,
+      var(--steel-dark) 46% 54%,
+      var(--steel) 54% 68%,
+      var(--steel-light) 68% 80%,
+      var(--chrome) 80%
+    )
+    0 0 / 100% 0.8em;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(3px 0 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(0 4px 0 var(--orange-dark));
+}
+
+.screen-header--logo .screen-subtitle {
+  margin-top: 12px;
+  color: var(--orange);
+  font-size: 24px;
+}
+
+/* Pixel art viewports */
+.pixel-canvas {
+  position: relative;
+  overflow: hidden;
+}
+
+.pixel-canvas canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+
+.showcase {
+  margin: 6px;
+  border: var(--px) solid var(--ink);
+  background: var(--ink);
+  box-shadow:
+    0 0 0 var(--px) var(--steel),
+    0 0 0 calc(var(--px) * 2) var(--ink);
+}
+
+.showcase__scene {
+  height: 224px;
+}
+
+.showcase__plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-top: var(--px) solid var(--ink);
+  background: var(--steel-dark);
+  font-size: 28px;
+}
+
+.tier-tag {
+  padding: 0 8px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 22px;
+}
+
+/* Cards */
+.info-card-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.info-card {
+  padding: 7px 24px;
+}
+
+.info-card h2,
+.spec-panel h2,
+.upgrade-list h2 {
+  color: var(--silver);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.info-card p {
+  color: var(--yellow);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.info-card small {
+  font-size: 20px;
+}
+
+/* Steel control-panel buttons */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.action-button--primary,
+.action-button:nth-child(2):last-child {
+  grid-column: 1 / -1;
+}
+
+.action-button,
+.touch-button,
+.garage-car-card button {
+  --face: var(--silver);
+  --lit: var(--chrome);
+  --dark: var(--gunmetal-light);
+  position: relative;
+  min-height: 56px;
+  padding: 6px 16px 10px;
+  border: var(--px) solid var(--ink);
+  border-radius: 0;
+  background: var(--face);
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--lit),
+    inset calc(var(--px) * -1) -6px 0 var(--dark);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 20px;
+  text-transform: uppercase;
+}
+
+.action-button:active,
+.touch-button:active:not(:disabled),
+.touch-button--active,
+.garage-car-card button:active:not(:disabled) {
+  padding: 10px 16px 6px;
+  box-shadow: inset var(--px) 6px 0 var(--dark);
+}
+
+button:focus-visible {
+  outline: var(--px) solid var(--chrome);
+  outline-offset: 2px;
+}
+
+.action-button--primary {
+  --face: var(--orange);
+  --lit: #ffc070;
+  --dark: var(--orange-dark);
+  min-height: 68px;
+  font-size: 24px;
+}
+
+/* Hazard tape on the main action only */
+.action-button--primary::before,
+.action-button--primary::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  bottom: 12px;
+  width: 20px;
+  background: repeating-linear-gradient(135deg, var(--ink) 0 6px, var(--yellow) 6px 12px);
+}
+
+.action-button--primary::before {
+  left: 9px;
+}
+
+.action-button--primary::after {
+  right: 9px;
+}
+
+.action-button--ghost {
+  --face: var(--steel-dark);
+  --lit: var(--steel);
+  --dark: #25323f;
+  color: #fff;
+}
+
+/* Garage */
+.garage-bay {
+  display: grid;
+  gap: 12px;
+}
+
+.spec-panel {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 14px 24px 18px;
+}
+
+.spec-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  font-size: 22px;
+}
+
+.spec-meter strong {
+  color: var(--yellow);
+}
+
+.led-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: var(--ink);
+}
+
+.led {
+  flex: 1;
+  height: 10px;
+  background: var(--gunmetal-dark);
+}
+
+.led--lit {
+  background: var(--orange);
+  box-shadow: inset 0 2px 0 #ffc070;
+}
+
+.led-bar--nitrous {
+  padding: 2px 0;
+}
+
+.led-bar--nitrous .led--lit {
+  background: var(--nitrous);
+  box-shadow: inset 0 2px 0 #c9f0ff;
+}
+
+.garage-car-list {
+  display: grid;
+  gap: 12px;
+}
+
+.garage-car-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto auto;
+  gap: 6px;
+  padding: 20px;
+}
+
+.garage-car-card--selected {
+  outline: var(--px) solid var(--orange);
+}
+
+.car-portrait {
+  height: 112px;
+  border: var(--px) solid var(--ink);
+  background: linear-gradient(180deg, var(--steel) 0 72%, var(--ink) 72% 75%, var(--gunmetal-light) 75%);
+}
+
+.garage-cash {
+  padding: 8px 20px;
+}
+
+.garage-cash .readout {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+/* For sale: stage floor and spotlight, in hard bands */
+.car-portrait--forSale {
+  border-color: var(--yellow);
+  background:
+    repeating-linear-gradient(135deg, var(--ink) 0 8px, var(--yellow) 8px 16px) 0 100% / 100% 10px no-repeat,
+    linear-gradient(105deg, transparent 0 24%, rgb(247 230 166 / 22%) 24% 46%, transparent 46%),
+    linear-gradient(-105deg, transparent 0 24%, rgb(247 230 166 / 22%) 24% 46%, transparent 46%),
+    linear-gradient(180deg, var(--coal) 0 72%, var(--gunmetal) 72%);
+}
+
+.garage-car-card__controls > button {
+  width: 100%;
+}
+
+.garage-car-card .button--buy {
+  --face: var(--orange);
+  --lit: #ffc070;
+  --dark: var(--orange-dark);
+}
+
+.purchase-confirm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.purchase-confirm p {
+  display: grid;
+  grid-column: 1 / -1;
+  align-content: center;
+  min-height: 56px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--yellow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.purchase-confirm button {
+  padding-inline: 4px;
+}
+
+.garage-car-card .garage-car-card__sold {
+  color: var(--green);
+}
+
+.garage-car-card__sold:empty {
+  display: none;
+}
+
+.car-portrait--locked {
+  background: repeating-linear-gradient(135deg, #24272a 0 12px, #2d3034 12px 24px);
+}
+
+.garage-car-card h2 {
+  font-size: 28px;
+}
+
+.garage-car-card p {
+  font-size: 21px;
+}
+
+.garage-car-card small {
+  color: var(--yellow);
+  font-size: 20px;
+}
+
+.garage-car-card button {
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.garage-car-card button:disabled {
+  --face: var(--gunmetal-dark);
+  --lit: var(--coal);
+  --dark: var(--coal);
+  color: var(--silver);
+  cursor: default;
+}
+
+.upgrade-list {
+  padding: 14px 22px 20px;
+}
+
+.upgrade-list ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upgrade-list li {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  background: var(--gunmetal-dark);
+  box-shadow: inset 0 2px 0 var(--ink);
+  font-size: 22px;
+}
+
+.upgrade-list small {
+  display: block;
+  color: var(--silver);
+  font-size: 20px;
+  text-transform: capitalize;
+}
+
+.upgrade-list strong {
+  color: var(--yellow);
+}
+
+.upgrade-icon {
+  width: 48px;
+  height: 48px;
+}

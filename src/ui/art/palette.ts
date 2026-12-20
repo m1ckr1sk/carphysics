@@ -1,0 +1,20 @@
+/** Core palette from the visual brief, plus the shades needed to model light on it. */
+export const PALETTE = {
+  ink: '#0d0e10',
+  coal: '#1b1d20',
+  gunmetalDark: '#2b2e32',
+  gunmetal: '#42464a',
+  steelDark: '#3a4d60',
+  steel: '#56708a',
+  steelLight: '#7f99b1',
+  silver: '#a8b1b9',
+  chrome: '#e3e8ec',
+  orangeDark: '#8f4a12',
+  orange: '#e58828',
+  yellow: '#e6bf2a',
+  cream: '#f7e6a6',
+  nitrous: '#41c9ff',
+  green: '#5bea5b',
+  red: '#d83a3a',
+  redDark: '#7c1f24',
+} as const

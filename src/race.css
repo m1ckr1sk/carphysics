@@ -1,0 +1,516 @@
+.app-shell:has(.race-screen) {
+  padding: 0;
+}
+
+.race-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100svh;
+  min-height: 540px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.race-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  padding: 8px 18px;
+}
+
+.race-info .action-grid {
+  grid-template-columns: auto;
+}
+
+.race-info .action-button {
+  min-height: 48px;
+  padding: 4px 12px 8px;
+  font-size: 14px;
+}
+
+.progress-meter {
+  grid-column: 1 / -1;
+  height: 8px;
+  background: var(--ink);
+}
+
+.progress-meter i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--orange) 0 8px, var(--ink) 8px 10px);
+}
+
+.race-viewport {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.race-viewport .race-scene {
+  height: 100%;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 116px 1.5fr 1fr;
+  gap: 6px 8px;
+  padding: 8px 18px 10px;
+}
+
+.dashboard__dial {
+  grid-row: span 2;
+  width: 116px;
+  height: 116px;
+}
+
+.shift-lights {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ink);
+}
+
+.shift-lights i {
+  flex: 1;
+  height: 10px;
+  background: var(--gunmetal-dark);
+}
+
+.dashboard--shift-now .shift-lights {
+  box-shadow: 0 0 0 3px var(--green);
+}
+
+.readout--speed strong,
+.readout--gear strong {
+  font-size: 32px;
+}
+
+.readout--gear strong {
+  color: var(--orange);
+}
+
+.readout--nitrous {
+  grid-column: 2 / -1;
+}
+
+.touch-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  background: var(--ink);
+}
+
+.touch-controls__column {
+  display: grid;
+  gap: 8px;
+}
+
+.touch-button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 64px;
+  font-size: 18px;
+  line-height: 1.1;
+  touch-action: none;
+}
+
+.touch-button small {
+  font-family: var(--body);
+  font-size: 20px;
+  text-transform: none;
+}
+
+.touch-button kbd {
+  display: none;
+  margin-left: 8px;
+  padding: 0 7px;
+  background: var(--ink);
+  color: var(--chrome);
+  font: inherit;
+}
+
+/* Key hints only where there is a mouse, and so probably a keyboard */
+@media (hover: hover) and (pointer: fine) {
+  .touch-button kbd {
+    display: inline-block;
+  }
+}
+
+.touch-button--throttle {
+  --face: var(--red);
+  --lit: #ff8a6a;
+  --dark: #7c1f24;
+  color: #fff;
+}
+
+.touch-button--active {
+  --face: var(--green);
+  --dark: #2a8a34;
+  color: var(--ink);
+}
+
+.touch-button--shift {
+  --face: var(--yellow);
+  --lit: #f7e6a6;
+  --dark: #8f6f12;
+}
+
+.touch-button--nitrous {
+  --face: var(--nitrous);
+  --lit: #c9f0ff;
+  --dark: #1c6f96;
+}
+
+.touch-button:disabled {
+  --face: var(--gunmetal);
+  --lit: var(--gunmetal-light);
+  --dark: var(--gunmetal-dark);
+  color: var(--silver);
+  cursor: default;
+}
+
+/* Start lights */
+.start-lights {
+  --tone: var(--red);
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--tone);
+  text-align: center;
+  pointer-events: none;
+}
+
+.start-lights--amber {
+  --tone: var(--orange);
+}
+
+.start-lights--green {
+  --tone: var(--green);
+}
+
+.start-lights__housing {
+  display: grid;
+  gap: 4px;
+  padding: 10px 24px;
+}
+
+.start-lights__lamp {
+  width: 60px;
+  height: 60px;
+}
+
+.start-lights strong {
+  display: inline-block;
+  padding: 2px 14px 6px;
+  background: var(--ink);
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.start-lights p {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border: var(--px) solid var(--ink);
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 22px;
+}
+
+/* Short screens: lay the lights on their side so the call and warning still fit */
+@media (max-height: 780px) {
+  .start-lights__housing {
+    grid-auto-flow: column;
+    padding: 4px 24px;
+  }
+}
+
+/* Shift feedback: stamped on, held, then cut */
+.shift-callout {
+  --tone: var(--yellow);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding-top: 24px;
+  color: var(--tone);
+  font-family: var(--display);
+  line-height: 0.85;
+  text-transform: uppercase;
+  text-shadow:
+    3px 0 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 -3px 0 var(--ink),
+    0 6px 0 var(--ink);
+  pointer-events: none;
+  animation: stamp 1.1s step-end forwards;
+}
+
+.shift-callout strong {
+  font-size: clamp(40px, min(15vw, 14vh), 72px);
+  font-weight: 400;
+}
+
+.shift-callout span {
+  font-size: clamp(24px, min(8vw, 7vh), 40px);
+}
+
+.shift-callout--perfect {
+  --tone: var(--green);
+}
+
+.shift-callout--perfect::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 10px solid var(--green);
+  background: rgb(91 234 91 / 35%);
+  animation: flash 0.24s step-end forwards;
+}
+
+.shift-callout--early,
+.shift-callout--late {
+  --tone: var(--orange);
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(1.2);
+  }
+  6% {
+    transform: scale(1.08);
+  }
+  12% {
+    transform: none;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes flash {
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Results board */
+.race-result-panel {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  width: min(calc(100% - 24px), 440px);
+  max-height: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 14px 22px 18px;
+  overflow: auto;
+}
+
+.race-result-panel h2 {
+  margin-bottom: 8px;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 400;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 var(--ink);
+}
+
+.race-result-panel dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.race-result-panel dl div {
+  padding: 4px 10px;
+  background: var(--ink);
+}
+
+.race-result-panel dt {
+  color: var(--silver);
+  font-size: 20px;
+}
+
+.race-result-panel dd {
+  color: var(--yellow);
+  font-family: var(--display);
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.race-result-panel dl .race-result-panel__cash {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+}
+
+.race-result-panel .race-result-panel__cash dd {
+  color: var(--green);
+  font-size: 22px;
+}
+
+.race-result-panel > p {
+  margin-top: 10px;
+  font-size: 21px;
+}
+
+.runtime-telemetry {
+  max-height: 110px;
+  overflow: auto;
+  padding: 6px;
+  background: var(--ink);
+  color: var(--silver);
+  font: 12px monospace;
+}
+
+@media (min-width: 720px) {
+  .app-shell {
+    width: min(100%, 900px);
+  }
+
+  .showcase__scene {
+    height: 370px;
+  }
+
+  .info-card-grid,
+  .garage-car-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .garage-bay {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .screen-layout > .action-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  .screen-layout .action-button:nth-child(n) {
+    grid-column: auto;
+  }
+
+  .race-hud {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Phones held sideways: thumbs at the edges, dash between them */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-shell:has(.race-screen) {
+    width: 100%;
+  }
+
+  .race-screen {
+    min-height: 0;
+  }
+
+  .race-info {
+    padding: 2px 18px;
+  }
+
+  .race-info .progress-meter {
+    display: none;
+  }
+
+  .race-hud {
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) minmax(0, 360px) minmax(130px, 1fr);
+    background: var(--ink);
+  }
+
+  .touch-controls {
+    display: contents;
+  }
+
+  .touch-controls__column {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .touch-controls__column--left {
+    grid-area: 1 / 1;
+  }
+
+  .touch-controls__column--right {
+    grid-area: 1 / 3;
+  }
+
+  .dashboard {
+    grid-area: 1 / 2;
+  }
+
+  .start-lights {
+    top: 6px;
+    gap: 2px;
+  }
+
+  .start-lights p {
+    margin-top: 4px;
+  }
+
+  .race-result-panel {
+    width: min(calc(100% - 24px), 640px);
+    top: 4px;
+    max-height: calc(100% - 8px);
+    padding: 6px 22px 8px;
+  }
+
+  .race-result-panel dl {
+    grid-template-columns: repeat(5, auto);
+    margin: 0;
+  }
+
+  .race-result-panel dl .race-result-panel__cash {
+    display: block;
+    grid-column: auto;
+  }
+
+  .race-result-panel .race-result-panel__cash dd {
+    font-size: 16px;
+  }
+
+  .race-result-panel h2 {
+    margin-bottom: 2px;
+    font-size: 20px;
+  }
+
+  .race-result-panel > p {
+    margin-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shift-callout {
+    animation-name: hold;
+  }
+
+  .shift-callout--perfect::before {
+    display: none;
+  }
+}
+
+@keyframes hold {
+  100% {
+    visibility: hidden;
+  }
+}
