@@ -81,7 +81,7 @@ The current UI is touch-friendly and works well on phones and tablets. With a mo
 
 ### 4. Race goal
 
-Beat your rival to the end of the quarter mile. Rivals always drive the same model as you, so skill decides it.
+Beat your rival to the end of the quarter mile. Rivals always drive the factory version of your model, so you win by driving better or by fitting upgrades.
 
 The league ladder has four ranks. Beat a rival to unlock the next one. You can go back and race anyone you have already beaten.
 
@@ -110,8 +110,22 @@ After the run:
 - see whether you won, by how much, and how to improve
 - collect your cash. The loser still earns 55% of the basic purse, whoever they raced
 - buy a new car in the garage once you have the cash. Cars you cannot afford yet show as silhouettes with the amount you still need
-- upgrades are listed but cannot be fitted yet
+- fit upgrades to your selected car in the garage
 - race again to keep progressing
+
+#### Upgrades
+
+There are five areas to upgrade, each with three stages. Stages are fitted in order and each adds to the last. Parts stay on the car you fitted them to, and cannot be sold or moved.
+
+| Area | What it does | Cost of stages 1, 2 and 3 |
+| --- | --- | --- |
+| Engine | More power all the way down the strip | $1,800, $5,200, $12,000 |
+| Tyres | More grip, so more of the power reaches the track | $1,400, $4,200, $9,500 |
+| Transmission | Good and perfect shifts gain more speed | $2,200, $4,800, $10,500 |
+| Nitrous | Each burst pushes harder | $1,600, $4,600, $10,000 |
+| Aero | Less drag at high speed, and stage 2 saves weight | $1,500, $4,400, $9,800 |
+
+The specification panel shows the effect: green lights are what your parts have added. Engine, tyre and aero parts also show on the car.
 
 ### 6. Sound
 
@@ -121,7 +135,7 @@ The speaker button, on the home screen and during races, steps through music and
 
 ### 7. Saving
 
-The game saves automatically in your browser: cash, reputation, win/loss record, ladder progress, owned cars and selected car. There is no save button.
+The game saves automatically in your browser: cash, reputation, win/loss record, ladder progress, owned cars, fitted upgrades and selected car. There is no save button.
 
 - The save belongs to one browser on one device. It does not follow you elsewhere.
 - Clearing site data, or playing in a private window, loses the save.

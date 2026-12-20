@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
 
-import type { CarDefinition } from '../../data/cars/cars'
 import type { OpponentDefinition } from '../../data/opponents/opponents'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
 import type { TrackDefinition } from '../../data/tracks/tracks'
 import type { Rung } from '../../game/league/ladder'
 import { projectRunMs } from '../../game/race/projectedRun'
 import { createTelemetry } from '../../game/race/raceEngineBridge'
+import type { TunedCar } from '../../game/upgrades/tuning'
 
 import { ActionButtons } from '../components/ActionButtons'
 import { RaceScene } from '../components/RaceScene'
@@ -19,7 +19,7 @@ const STAGED_TELEMETRY = createTelemetry()
 
 interface RacePrepScreenProps {
   config: ScreenConfig
-  selectedCar: CarDefinition
+  selectedCar: TunedCar
   selectedTrack: TrackDefinition
   ladder: readonly Rung[]
   rival: OpponentDefinition
@@ -53,6 +53,7 @@ export const RacePrepScreen = ({
           className="showcase__scene"
           artHeight={PREVIEW_ART_HEIGHT}
           carId={selectedCar.id}
+          upgrades={selectedCar.upgradeLevels}
           telemetry={STAGED_TELEMETRY}
           status="idle"
           throttlePressed={false}

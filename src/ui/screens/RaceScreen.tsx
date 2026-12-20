@@ -1,4 +1,3 @@
-import type { CarDefinition } from '../../data/cars/cars'
 import type { OpponentDefinition } from '../../data/opponents/opponents'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
 import type { TrackDefinition } from '../../data/tracks/tracks'
@@ -6,6 +5,7 @@ import type { Promotion } from '../../game/league/ladder'
 import type { RaceOutcome } from '../../game/race/raceOutcome'
 import { sampleRun, type SimulatedRun } from '../../game/race/simulateRun'
 import type { RaceStatus, RaceTelemetry } from '../../game/race/types'
+import type { TunedCar } from '../../game/upgrades/tuning'
 
 import { RaceHudOverlay } from '../components/RaceHudOverlay'
 import { RaceInfoBar } from '../components/RaceInfoBar'
@@ -17,7 +17,7 @@ import { StartLights } from '../components/StartLights'
 
 interface RaceScreenProps {
   config: ScreenConfig
-  selectedCar: CarDefinition
+  selectedCar: TunedCar
   selectedTrack: TrackDefinition
   raceStatus: RaceStatus
   telemetry: RaceTelemetry
@@ -59,6 +59,7 @@ export const RaceScreen = ({
     <div className="race-viewport sound-corner">
       <RaceScene
         carId={selectedCar.id}
+        upgrades={selectedCar.upgradeLevels}
         telemetry={telemetry}
         status={raceStatus}
         throttlePressed={throttlePressed}

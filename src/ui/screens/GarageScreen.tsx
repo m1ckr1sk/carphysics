@@ -1,28 +1,31 @@
-import type { CarDefinition, CarId } from '../../data/cars/cars'
+import { useMemo } from 'react'
+
+import { carCatalogById, type CarDefinition, type CarId } from '../../data/cars/cars'
 import { getCarSpecs } from '../../data/cars/carSpecs'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
-import type { UpgradeDefinition } from '../../data/upgrades/upgrades'
+import type { TrackDefinition } from '../../data/tracks/tracks'
+import type { UpgradeCategory } from '../../data/upgrades/upgrades'
+import { projectRunMs } from '../../game/race/projectedRun'
+import type { TunedCar } from '../../game/upgrades/tuning'
 
-import { drawUpgradeIcon } from '../art/instruments'
 import { ActionButtons } from '../components/ActionButtons'
 import { CarCard } from '../components/CarCard'
-import { PixelCanvas } from '../components/PixelCanvas'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { WorkshopShowcase } from '../components/Showcase'
 import { SpecMeter } from '../components/SpecMeter'
-import { formatCash } from '../format'
-
-const UPGRADE_ICON_SIZE = 24
+import { UpgradeShop } from '../components/UpgradeShop'
+import { formatCash, formatSeconds } from '../format'
 
 interface GarageScreenProps {
   config: ScreenConfig
   cars: readonly CarDefinition[]
   cash: number
-  selectedCarId: CarId
+  selectedCar: TunedCar
+  selectedTrack: TrackDefinition
   ownedCarIds: readonly CarId[]
-  upgrades: readonly UpgradeDefinition[]
   onSelectCar: (carId: CarId) => void
   onBuyCar: (carId: CarId) => void
+  onBuyUpgrade: (category: UpgradeCategory) => void
   onAction: (action: ScreenActionConfig) => void
 }
 
@@ -30,76 +33,64 @@ export const GarageScreen = ({
   config,
   cars,
   cash,
-  selectedCarId,
+  selectedCar,
+  selectedTrack,
   ownedCarIds,
-  upgrades,
   onSelectCar,
   onBuyCar,
+  onBuyUpgrade,
   onAction,
-}: GarageScreenProps) => (
-  <section className="screen-layout">
-    <ScreenHeader
-      title={config.title}
-      subtitle={config.subtitle}
-    />
+}: GarageScreenProps) => {
+  const factorySpecs = getCarSpecs(carCatalogById[selectedCar.id])
+  const cleanRunMs = useMemo(
+    () => projectRunMs({ car: selectedCar, track: selectedTrack }),
+    [selectedCar, selectedTrack],
+  )
 
-    {cars
-      .filter((car) => car.id === selectedCarId)
-      .map((car) => (
-        <div key={car.id} className="garage-bay">
-          <WorkshopShowcase car={car} />
-          <div className="spec-panel plate">
-            <h2>Specification</h2>
-            {getCarSpecs(car).map((spec) => (
-              <SpecMeter key={spec.label} {...spec} />
-            ))}
-          </div>
+  return (
+    <section className="screen-layout">
+      <ScreenHeader title={config.title} subtitle={config.subtitle} />
+
+      <div className="garage-bay">
+        <WorkshopShowcase car={selectedCar} />
+        <div className="spec-panel plate">
+          <h2>Specification</h2>
+          {getCarSpecs(selectedCar).map((spec, index) => (
+            <SpecMeter key={spec.label} {...spec} factoryLevel={factorySpecs[index].level} />
+          ))}
+          {cleanRunMs !== null && (
+            <p className="spec-meter">
+              <span>Clean run, no nitrous</span>
+              <strong>{formatSeconds(cleanRunMs)}s</strong>
+            </p>
+          )}
         </div>
-      ))}
+      </div>
 
-    <div className="garage-cash plate">
-      <p className="readout">
-        <small>Cash</small>
-        <strong>{formatCash(cash)}</strong>
-      </p>
-    </div>
+      <div className="garage-cash plate">
+        <p className="readout">
+          <small>Cash</small>
+          <strong>{formatCash(cash)}</strong>
+        </p>
+      </div>
 
-    <div className="garage-car-list">
-      {cars.map((car) => (
-        <CarCard
-          key={car.id}
-          car={car}
-          cash={cash}
-          isOwned={ownedCarIds.includes(car.id)}
-          isSelected={selectedCarId === car.id}
-          onSelect={() => onSelectCar(car.id)}
-          onBuy={() => onBuyCar(car.id)}
-        />
-      ))}
-    </div>
+      <UpgradeShop key={selectedCar.id} car={selectedCar} cash={cash} onBuy={onBuyUpgrade} />
 
-    <section className="upgrade-list plate" aria-label="Parts catalogue">
-      <h2>Parts Catalogue: fitting not open yet</h2>
-      <ul>
-        {upgrades.map((upgrade) => (
-          <li key={upgrade.id}>
-            <PixelCanvas
-              className="upgrade-icon"
-              artHeight={UPGRADE_ICON_SIZE}
-              paint={(ctx) => drawUpgradeIcon(ctx, upgrade.category)}
-            />
-            <span>
-              {upgrade.name}
-              <small>
-                {upgrade.category} · Stage {upgrade.stage}
-              </small>
-            </span>
-            <strong>${upgrade.cost.toLocaleString()}</strong>
-          </li>
+      <div className="garage-car-list">
+        {cars.map((car) => (
+          <CarCard
+            key={car.id}
+            car={car}
+            cash={cash}
+            isOwned={ownedCarIds.includes(car.id)}
+            isSelected={selectedCar.id === car.id}
+            onSelect={() => onSelectCar(car.id)}
+            onBuy={() => onBuyCar(car.id)}
+          />
         ))}
-      </ul>
-    </section>
+      </div>
 
-    <ActionButtons actions={config.actions} onAction={onAction} />
-  </section>
-)
+      <ActionButtons actions={config.actions} onAction={onAction} />
+    </section>
+  )
+}

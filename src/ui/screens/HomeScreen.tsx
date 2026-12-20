@@ -1,7 +1,7 @@
-import type { CarDefinition } from '../../data/cars/cars'
 import type { OpponentDefinition } from '../../data/opponents/opponents'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
 import type { TrackDefinition } from '../../data/tracks/tracks'
+import type { TunedCar } from '../../game/upgrades/tuning'
 
 import { ActionButtons } from '../components/ActionButtons'
 import { RankTag } from '../components/RankTag'
@@ -11,7 +11,7 @@ import { SoundButton } from '../components/SoundButton'
 
 interface HomeScreenProps {
   config: ScreenConfig
-  selectedCar: CarDefinition
+  selectedCar: TunedCar
   selectedTrack: TrackDefinition
   rival: OpponentDefinition
   isLeagueChampion: boolean

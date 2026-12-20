@@ -13,6 +13,11 @@ const LAUNCH_SLIP = 0.3
 const LAUNCH_SLIP_KPH = 45
 const MUTE_KEY = 'KeyM'
 
+const countFittedStages = ({ upgradeLevels }: ReturnType<typeof useGarageStore.getState>): number =>
+  Object.values(upgradeLevels)
+    .flatMap((levels) => Object.values(levels))
+    .reduce((total, level) => total + level, 0)
+
 type RaceState = ReturnType<typeof useRaceStore.getState>
 
 const getSlip = ({ telemetry, status, throttlePressed }: RaceState): number => {
@@ -73,7 +78,8 @@ export const startAudio = (): void => {
       followSettings(system)
       followRace(system)
       useGarageStore.subscribe((after, before) => {
-        if (after.ownedCarIds.length > before.ownedCarIds.length) system.play('purchase')
+        const hasNewCar = after.ownedCarIds.length > before.ownedCarIds.length
+        if (hasNewCar || countFittedStages(after) > countFittedStages(before)) system.play('purchase')
       })
     }
     audio.unlock()

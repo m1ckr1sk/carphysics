@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 import { starterTrackId, trackCatalogById, type TrackDefinition, type TrackId } from '../../data/tracks/tracks'
-import type { CarDefinition } from '../../data/cars/cars'
+import { carCatalogById } from '../../data/cars/cars'
 import type { OpponentDefinition } from '../../data/opponents/opponents'
 import { drawForm } from '../../game/ai/opponent'
 import type { Promotion } from '../../game/league/ladder'
@@ -10,6 +10,7 @@ import { decideRace, type RaceOutcome } from '../../game/race/raceOutcome'
 import { simulateRun, type SimulatedRun } from '../../game/race/simulateRun'
 import { createStartSequence } from '../../game/race/startSequence'
 import type { RaceStatus, RaceTelemetry } from '../../game/race/types'
+import type { TunedCar } from '../../game/upgrades/tuning'
 
 import { useLeagueStore } from './leagueStore'
 import { usePlayerStore } from './playerStore'
@@ -27,7 +28,7 @@ interface RaceStoreState {
   outcome: RaceOutcome | null
   /** Ladder progress earned by this race, if any. */
   promotion: Promotion | null
-  stageRace: (car: CarDefinition, track: TrackDefinition, opponent: OpponentDefinition) => void
+  stageRace: (car: TunedCar, track: TrackDefinition, opponent: OpponentDefinition) => void
   setSelectedTrack: (trackId: TrackId) => void
   setThrottlePressed: (isPressed: boolean) => void
   triggerShift: () => void
@@ -102,7 +103,8 @@ export const useRaceStore = create<RaceStoreState>((set, get) => ({
     set({ selectedTrackId: trackId })
   },
   stageRace: (car, track, opponent) => {
-    const opponentRun = simulateRun({ car, track }, drawForm(opponent))
+    // Rivals drive the factory version, so upgrades are the player's advantage.
+    const opponentRun = simulateRun({ car: carCatalogById[car.id], track }, drawForm(opponent))
     const telemetry = raceEngine.stageRace({ car, track, startSequence: createStartSequence() })
     set({
       status: raceEngine.getStatus(),

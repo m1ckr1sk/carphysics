@@ -1,8 +1,10 @@
+import { useMemo } from 'react'
+
 import { carCatalog, carCatalogById } from './data/cars/cars'
 import { screenConfigById, type ScreenActionConfig } from './data/screens/screenConfig'
 import { trackCatalogById } from './data/tracks/tracks'
-import { upgradeCatalog } from './data/upgrades/upgrades'
 import { getCurrentRival, getLadder, isChampion } from './game/league/ladder'
+import { tuneCar } from './game/upgrades/tuning'
 import { GarageScreen } from './ui/screens/GarageScreen'
 import { HomeScreen } from './ui/screens/HomeScreen'
 import { RacePrepScreen } from './ui/screens/RacePrepScreen'
@@ -11,7 +13,7 @@ import { useGarageStore } from './ui/stores/garageStore'
 import { useLeagueStore } from './ui/stores/leagueStore'
 import { useNavigationStore } from './ui/stores/navigationStore'
 import { usePlayerStore } from './ui/stores/playerStore'
-import { purchaseCar } from './ui/stores/purchases'
+import { purchaseCar, purchaseUpgrade } from './ui/stores/purchases'
 import { useRaceStore } from './ui/stores/raceStore'
 
 const App = () => {
@@ -20,6 +22,7 @@ const App = () => {
 
   const selectedCarId = useGarageStore((state) => state.selectedCarId)
   const ownedCarIds = useGarageStore((state) => state.ownedCarIds)
+  const upgradeLevels = useGarageStore((state) => state.upgradeLevels[selectedCarId])
   const selectCar = useGarageStore((state) => state.selectCar)
 
   const cash = usePlayerStore((state) => state.cash)
@@ -45,7 +48,7 @@ const App = () => {
   const triggerNitrous = useRaceStore((state) => state.triggerNitrous)
   const stopRace = useRaceStore((state) => state.stopRace)
 
-  const selectedCar = carCatalogById[selectedCarId]
+  const selectedCar = useMemo(() => tuneCar(carCatalogById[selectedCarId], upgradeLevels), [selectedCarId, upgradeLevels])
   const selectedTrack = trackCatalogById[selectedTrackId]
   const nextRival = getCurrentRival(beatenRivalIds, pickedRivalId)
   const screenConfig = screenConfigById[currentScreen]
@@ -105,11 +108,12 @@ const App = () => {
           cash={cash}
           config={screenConfig}
           cars={carCatalog}
-          selectedCarId={selectedCarId}
+          selectedCar={selectedCar}
+          selectedTrack={selectedTrack}
           ownedCarIds={ownedCarIds}
-          upgrades={upgradeCatalog}
           onSelectCar={selectCar}
           onBuyCar={purchaseCar}
+          onBuyUpgrade={(category) => purchaseUpgrade(selectedCarId, category)}
           onAction={handleAction}
         />
       )}

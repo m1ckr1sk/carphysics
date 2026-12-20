@@ -1,4 +1,4 @@
-import type { CarDefinition } from '../../data/cars/cars.js'
+import type { CarDefinition, CarPerformance } from '../../data/cars/cars.js'
 import type { TrackDefinition } from '../../data/tracks/tracks.js'
 
 import type { StartLight, StartSequence } from './startSequence.js'
@@ -24,7 +24,7 @@ export interface RaceTelemetry {
 }
 
 export interface RaceStartConfig {
-  car: CarDefinition
+  car: CarDefinition & CarPerformance
   track: TrackDefinition
   /** Lights shown before the race runs. Without one, the race runs at once. */
   startSequence?: StartSequence

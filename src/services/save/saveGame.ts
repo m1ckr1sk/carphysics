@@ -1,5 +1,7 @@
 import { carCatalogById, starterCarId, type CarId } from '../../data/cars/cars.js'
 import { opponentCatalog } from '../../data/opponents/opponents.js'
+import { UPGRADE_CATEGORIES, upgradeCatalog } from '../../data/upgrades/upgrades.js'
+import type { UpgradeLevels } from '../../game/upgrades/tuning.js'
 
 /** The order the sound button steps through. */
 export const AUDIO_MODES = ['all', 'effects', 'off'] as const
@@ -19,6 +21,7 @@ export interface PlayerSave {
 export interface GarageSave {
   ownedCarIds: readonly CarId[]
   selectedCarId: CarId
+  upgradeLevels: Partial<Record<CarId, UpgradeLevels>>
 }
 
 export interface LeagueSave {
@@ -56,7 +59,11 @@ export const serializeSave = ({ player, garage, league, audio }: SaveData): stri
   JSON.stringify({
     version: SAVE_VERSION,
     player: { cash: player.cash, reputation: player.reputation, wins: player.wins, losses: player.losses },
-    garage: { ownedCarIds: garage.ownedCarIds, selectedCarId: garage.selectedCarId },
+    garage: {
+      ownedCarIds: garage.ownedCarIds,
+      selectedCarId: garage.selectedCarId,
+      upgradeLevels: garage.upgradeLevels,
+    },
     league: { beatenRivalIds: league.beatenRivalIds },
     audio: { mode: audio.mode },
   })
@@ -68,12 +75,23 @@ const readPlayer = (raw: JsonObject, defaults: PlayerSave): PlayerSave => ({
   losses: readCount(raw.losses, defaults.losses),
 })
 
+const readUpgradeLevels = (raw: unknown): UpgradeLevels => {
+  if (!isObject(raw)) return {}
+  const entries = UPGRADE_CATEGORIES.map(
+    (category) => [category, Math.min(readCount(raw[category], 0), upgradeCatalog[category].length)] as const,
+  )
+  return Object.fromEntries(entries.filter(([, level]) => level > 0))
+}
+
 const readGarage = (raw: unknown, defaults: GarageSave): GarageSave => {
   if (!isObject(raw) || !Array.isArray(raw.ownedCarIds)) return defaults
   const ownedCarIds = [...new Set([starterCarId, ...raw.ownedCarIds.filter(isCarId)])]
   const selectedCarId =
     isCarId(raw.selectedCarId) && ownedCarIds.includes(raw.selectedCarId) ? raw.selectedCarId : starterCarId
-  return { ownedCarIds, selectedCarId }
+  // Saves made before upgrades existed have none fitted.
+  const savedLevels = isObject(raw.upgradeLevels) ? raw.upgradeLevels : {}
+  const upgradeLevels = Object.fromEntries(ownedCarIds.map((id) => [id, readUpgradeLevels(savedLevels[id])]))
+  return { ownedCarIds, selectedCarId, upgradeLevels }
 }
 
 /** Saves made before the ladder existed have no league section, so they start at the bottom. */

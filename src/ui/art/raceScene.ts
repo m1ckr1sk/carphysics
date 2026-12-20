@@ -4,6 +4,7 @@ import type { Livery } from '../../data/opponents/opponents'
 import { sampleRun, type SimulatedRun } from '../../game/race/simulateRun'
 import { START_LIGHTS, type StartLight } from '../../game/race/startSequence'
 import type { RaceStatus, RaceTelemetry } from '../../game/race/types'
+import type { UpgradeLevels } from '../../game/upgrades/tuning'
 
 import { CAR_GROUND_Y, CAR_WIDTH, drawCar } from './carSprite'
 import { PALETTE } from './palette'
@@ -47,6 +48,8 @@ export interface RivalEntry {
 
 export interface RaceFrame {
   carId: CarId
+  /** The player's fitted parts. The rival uses the same model without them. */
+  upgrades: UpgradeLevels
   telemetry: RaceTelemetry
   status: RaceStatus
   throttlePressed: boolean
@@ -420,7 +423,7 @@ export const createRaceScene = () => {
     const engineOn = frame.status === 'running' || frame.status === 'countdown'
     const rumble = engineOn && !frame.reducedMotion && Math.floor(time * 18) % 2 === 0 ? 1 : 0
     drawCar(ctx, frame.carId, carX, laneY, {
-      wheelAngle: meters / WHEEL_RADIUS_M, spinAngle, bodyLift: rumble,
+      wheelAngle: meters / WHEEL_RADIUS_M, spinAngle, bodyLift: rumble, upgrades: frame.upgrades,
     })
     const exhaustX = carX + art.exhaust[0]
     const exhaustY = laneY - CAR_GROUND_Y + art.exhaust[1]

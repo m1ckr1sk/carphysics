@@ -1,4 +1,5 @@
 import type { CarId } from '../../data/cars/cars'
+import type { UpgradeLevels } from '../../game/upgrades/tuning'
 
 import { CAR_WIDTH, drawCar } from './carSprite'
 import { PALETTE } from './palette'
@@ -117,7 +118,9 @@ const drawMechanic = (ctx: Ctx, x: number, groundY: number, step: number): void 
 export const createWorkshopScene = () => {
   let backdrop: HTMLCanvasElement | null = null
 
-  return (ctx: Ctx, width: number, height: number, time: number, carId: CarId): void => {
+  return (
+    ctx: Ctx, width: number, height: number, time: number, carId: CarId, upgrades: UpgradeLevels,
+  ): void => {
     const floorY = height - FLOOR_HEIGHT
     const centerX = width / 2
     if (backdrop === null || backdrop.width !== width || backdrop.height !== height) {
@@ -150,6 +153,6 @@ export const createWorkshopScene = () => {
     }
 
     paintLift(ctx, centerX, floorY)
-    drawCar(ctx, carId, centerX - CAR_WIDTH / 2, floorY + 14 - LIFT_RAISE)
+    drawCar(ctx, carId, centerX - CAR_WIDTH / 2, floorY + 14 - LIFT_RAISE, { upgrades })
   }
 }

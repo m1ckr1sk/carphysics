@@ -12,6 +12,13 @@ export interface CarDefinition {
   basePrice: number
 }
 
+/** Race figures that are the same for every factory car, as multipliers. Upgrades change them. */
+export interface CarPerformance {
+  dragMultiplier?: number
+  nitrousMultiplier?: number
+  shiftGainMultiplier?: number
+}
+
 export const carCatalogById: Record<CarId, CarDefinition> = {
   starter_hatch: {
     id: 'starter_hatch',

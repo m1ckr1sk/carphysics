@@ -7,7 +7,8 @@ const MAX_GEAR = 6
 const SHIFT_DROP_RPM = 1900
 const NITROUS_DURATION_MS = 950
 const NITROUS_DRAIN = 0.2
-const NITROUS_FORCE_MULTIPLIER = 1.4
+/** Extra drive from nitrous on a factory car. */
+const NITROUS_EXTRA_FORCE = 0.4
 /** Jump-start penalty: for this long on the throttle, most of the drive is lost to wheelspin. */
 const WHEELSPIN_DURATION_MS = 1000
 const WHEELSPIN_FORCE_MULTIPLIER = 0.35
@@ -165,9 +166,11 @@ export const createPlaceholderRaceEngineBridge = ({
       }
 
       const shiftRating = evaluateShift(drivenRpm)
+      // Only clean shifts gain from a better gearbox.
+      const shiftGain = raceConfig?.car.shiftGainMultiplier ?? 1
       const speedCorrectionByShift: Record<Exclude<ShiftRating, 'none'>, number> = {
-        perfect: 1.12,
-        good: 1.06,
+        perfect: 1 + 0.12 * shiftGain,
+        good: 1 + 0.06 * shiftGain,
         early: 1,
         late: 0.96,
       }
@@ -258,12 +261,17 @@ export const createPlaceholderRaceEngineBridge = ({
       if (isSpinning) {
         wheelspinRemainingMs -= frameDeltaMs
       }
-      const nitrousMultiplier = nitrousBoostRemainingMs > 0 ? NITROUS_FORCE_MULTIPLIER : 1
+      const nitrousMultiplier =
+        nitrousBoostRemainingMs > 0 ? 1 + NITROUS_EXTRA_FORCE * (raceConfig.car.nitrousMultiplier ?? 1) : 1
       // Nitrous cannot help while the tyres have no grip.
       const driveMultiplier = isSpinning ? WHEELSPIN_FORCE_MULTIPLIER : nitrousMultiplier
       const tractiveForceN = (wheelTorqueNm / WHEEL_RADIUS_M) * driveMultiplier
       const dragForceN =
-        DRAG_COEFFICIENT * speedMetersPerSecond * speedMetersPerSecond * raceConfig.track.windResistance
+        DRAG_COEFFICIENT *
+        (raceConfig.car.dragMultiplier ?? 1) *
+        speedMetersPerSecond *
+        speedMetersPerSecond *
+        raceConfig.track.windResistance
       const rollingResistanceN =
         ROLLING_RESISTANCE_COEFFICIENT * speedMetersPerSecond * raceConfig.track.surfaceGrip
       const forceBalanceN =

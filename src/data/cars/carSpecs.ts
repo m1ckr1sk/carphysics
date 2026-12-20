@@ -2,11 +2,11 @@ import type { CarDefinition } from './cars'
 
 /** Full-scale values for the garage meters. */
 const METER_RANGE = {
-  horsepower: 450,
+  horsepower: 500,
   gripMin: 0.8,
-  gripMax: 1,
+  gripMax: 1.08,
   weightKg: 1800,
-  powerPerTonne: 300,
+  powerPerTonne: 350,
 } as const
 
 export interface CarSpec {

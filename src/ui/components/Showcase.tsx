@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import type { CarDefinition } from '../../data/cars/cars'
+import type { TunedCar } from '../../game/upgrades/tuning'
 import { CAR_GROUND_Y, CAR_HEIGHT, CAR_WIDTH, drawCar } from '../art/carSprite'
 import { createWorkshopScene } from '../art/workshopScene'
 import { useReducedMotion } from '../hooks'
@@ -11,7 +12,7 @@ import { PixelCanvas } from './PixelCanvas'
 const STILL_TIME_SECONDS = 14
 
 interface WorkshopShowcaseProps {
-  car: CarDefinition
+  car: TunedCar
 }
 
 export const WorkshopShowcase = ({ car }: WorkshopShowcaseProps) => {
@@ -26,7 +27,7 @@ export const WorkshopShowcase = ({ car }: WorkshopShowcaseProps) => {
         animated={!reducedMotion}
         label={`${car.name} on the workshop lift`}
         paint={(ctx, width, height, time) =>
-          drawScene(ctx, width, height, reducedMotion ? STILL_TIME_SECONDS : time, car.id)
+          drawScene(ctx, width, height, reducedMotion ? STILL_TIME_SECONDS : time, car.id, car.upgradeLevels)
         }
       />
       <p className="showcase__plate">

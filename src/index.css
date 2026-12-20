@@ -384,7 +384,7 @@ button {
 
 .action-button,
 .touch-button,
-.garage-car-card button {
+.garage-button {
   --face: var(--silver);
   --lit: var(--chrome);
   --dark: var(--gunmetal-light);
@@ -406,7 +406,7 @@ button {
 .action-button:active,
 .touch-button:active:not(:disabled),
 .touch-button--active,
-.garage-car-card button:active:not(:disabled) {
+.garage-button:active:not(:disabled) {
   padding: 10px 16px 6px;
   box-shadow: inset var(--px) 6px 0 var(--dark);
 }
@@ -493,6 +493,12 @@ button:focus-visible {
   box-shadow: inset 0 2px 0 #ffc070;
 }
 
+/* What upgrades have added to the factory figure. */
+.led--gained {
+  background: var(--green);
+  box-shadow: inset 0 2px 0 #c8ffc8;
+}
+
 .led-bar--nitrous {
   padding: 2px 0;
 }
@@ -543,11 +549,12 @@ button:focus-visible {
     linear-gradient(180deg, var(--coal) 0 72%, var(--gunmetal) 72%);
 }
 
-.garage-car-card__controls > button {
+.garage-car-card__controls > .garage-button,
+.upgrade-row__control > .garage-button {
   width: 100%;
 }
 
-.garage-car-card .button--buy {
+.garage-button.button--buy {
   --face: var(--orange);
   --lit: #ffc070;
   --dark: var(--orange-dark);
@@ -560,6 +567,7 @@ button:focus-visible {
 }
 
 .purchase-confirm p {
+  font-size: 21px;
   display: grid;
   grid-column: 1 / -1;
   align-content: center;
@@ -601,12 +609,12 @@ button:focus-visible {
   font-size: 20px;
 }
 
-.garage-car-card button {
+.garage-button {
   margin-top: 6px;
   font-size: 16px;
 }
 
-.garage-car-card button:disabled {
+.garage-button:disabled {
   --face: var(--gunmetal-dark);
   --lit: var(--coal);
   --dark: var(--coal);
@@ -620,35 +628,59 @@ button:focus-visible {
 
 .upgrade-list ul {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 8px;
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.upgrade-list li {
+.upgrade-row {
   display: grid;
-  grid-template-columns: 48px 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 8px;
+  grid-template-columns: 72px 1fr;
+  align-content: space-between;
+  gap: 8px 14px;
+  padding: 10px;
   background: var(--gunmetal-dark);
   box-shadow: inset 0 2px 0 var(--ink);
   font-size: 22px;
 }
 
-.upgrade-list small {
-  display: block;
+.upgrade-icon {
+  width: 72px;
+  height: 72px;
+}
+
+.upgrade-row h3 {
+  margin: 0 0 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
   color: var(--silver);
   font-size: 20px;
-  text-transform: capitalize;
+  font-weight: 400;
 }
 
-.upgrade-list strong {
+.upgrade-row__stages {
+  display: flex;
+  flex: 0 0 72px;
+  gap: 3px;
+  align-self: center;
+  padding: 3px;
+  background: var(--ink);
+}
+
+.upgrade-row small {
   color: var(--yellow);
+  font-size: 20px;
 }
 
-.upgrade-icon {
-  width: 48px;
-  height: 48px;
+.upgrade-row__control {
+  grid-column: 1 / -1;
+}
+
+.upgrade-list__status {
+  min-height: 1.2em;
+  color: var(--green);
+  font-size: 21px;
 }

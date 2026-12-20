@@ -1,6 +1,7 @@
 import { carArtById, type CarArt, type WheelArt } from '../../data/cars/carArt'
 import type { CarId } from '../../data/cars/cars'
 import type { Livery } from '../../data/opponents/opponents'
+import type { UpgradeLevels } from '../../game/upgrades/tuning'
 
 import { PALETTE } from './palette'
 import { disc, isInside, line, makeLayer, rect, type Ctx } from './pixel'
@@ -12,6 +13,8 @@ export const CAR_GROUND_Y = 42
 const SILHOUETTE_FILL = '#14161a'
 const SILHOUETTE_EDGE = PALETTE.steel
 const TWO_PI = Math.PI * 2
+/** Sidewall lettering for each stage of tyre. */
+const TYRE_MARKINGS = [null, PALETTE.chrome, PALETTE.yellow, PALETTE.red] as const
 const SPOKE_COUNT = { steel: 4, spoke: 5, drag: 3 } as const
 
 const paintedPixel = (art: CarArt, x: number, y: number, depth: number): string => {
@@ -54,6 +57,43 @@ const paintDetails = (ctx: Ctx, art: CarArt): void => {
   rect(ctx, '#ff8a6a', art.tailLight[0], art.tailLight[1], 1, 2)
 }
 
+/** Bolts on the parts you can see from trackside. Each stage adds to the last. */
+const paintUpgrades = (ctx: Ctx, art: CarArt, { engine = 0, aerodynamics = 0 }: UpgradeLevels): void => {
+  const { bonnet, wing, nose } = art.mounts
+  const [, light, base] = art.paint
+  if (engine >= 1) {
+    const x = Math.max(1, art.exhaust[0] - 2)
+    rect(ctx, PALETTE.silver, x, art.exhaust[1] - 2, 8, 3)
+    rect(ctx, PALETTE.chrome, x, art.exhaust[1] - 2, 8, 1)
+  }
+  if (engine >= 2) {
+    rect(ctx, base, bonnet[0], bonnet[1] - 2, 11, 4)
+    rect(ctx, light, bonnet[0], bonnet[1] - 2, 11, 1)
+    rect(ctx, PALETTE.ink, bonnet[0] + 9, bonnet[1] - 1, 2, 2)
+  }
+  if (engine >= 3) {
+    rect(ctx, PALETTE.silver, bonnet[0] + 1, bonnet[1] - 6, 7, 4)
+    rect(ctx, PALETTE.chrome, bonnet[0] + 1, bonnet[1] - 6, 7, 1)
+    rect(ctx, PALETTE.orange, bonnet[0] + 8, bonnet[1] - 7, 2, 5)
+  }
+  if (aerodynamics >= 1) {
+    rect(ctx, PALETTE.yellow, nose[0], nose[1], 13, 1)
+    rect(ctx, PALETTE.gunmetal, nose[0], nose[1] + 1, 11, 1)
+  }
+  if (aerodynamics >= 2) {
+    const [rear, front] = art.wheels
+    const x = rear.x + rear.radius + 3
+    rect(ctx, PALETTE.yellow, x, 36, front.x - front.radius - 3 - x, 1)
+  }
+  if (aerodynamics >= 3) {
+    rect(ctx, PALETTE.steelLight, wing[0] + 5, wing[1] - 5, 2, 5)
+    rect(ctx, PALETTE.steelLight, wing[0] + 12, wing[1] - 5, 2, 5)
+    rect(ctx, PALETTE.yellow, wing[0] - 1, wing[1] - 7, 20, 2)
+    rect(ctx, PALETTE.ink, wing[0] - 1, wing[1] - 5, 20, 1)
+    rect(ctx, PALETTE.red, wing[0] - 1, wing[1] - 8, 3, 6)
+  }
+}
+
 /** Adds the heavy one-pixel outline around everything painted so far. */
 const outline = (ctx: Ctx, color: string): void => {
   const { data } = ctx.getImageData(0, 0, CAR_WIDTH, CAR_HEIGHT)
@@ -68,7 +108,7 @@ const outline = (ctx: Ctx, color: string): void => {
   }
 }
 
-const paintBody = (ctx: Ctx, art: CarArt, silhouette: boolean): void => {
+const paintBody = (ctx: Ctx, art: CarArt, silhouette: boolean, upgrades: UpgradeLevels): void => {
   for (let x = 0; x < CAR_WIDTH; x += 1) {
     let top = -1
     for (let y = 0; y < CAR_HEIGHT; y += 1) {
@@ -79,6 +119,7 @@ const paintBody = (ctx: Ctx, art: CarArt, silhouette: boolean): void => {
   }
   paintWindows(ctx, art)
   paintDetails(ctx, art)
+  paintUpgrades(ctx, art, upgrades)
   art.wheels.forEach((wheel) => disc(ctx, PALETTE.ink, wheel.x, CAR_GROUND_Y - wheel.radius, wheel.radius + 1))
 
   if (silhouette) {
@@ -97,17 +138,19 @@ const applyLivery = (art: CarArt, { paint, stripe }: Livery): CarArt => ({
   stripe: art.stripe && { ...art.stripe, color: stripe },
 })
 
-const getBody = (carId: CarId, silhouette: boolean, livery?: Livery): HTMLCanvasElement => {
-  const key = `${carId}:${String(silhouette)}:${livery?.id ?? 'factory'}`
+const getBody = (carId: CarId, silhouette: boolean, upgrades: UpgradeLevels, livery?: Livery): HTMLCanvasElement => {
+  const key = `${carId}:${String(silhouette)}:${livery?.id ?? 'factory'}:${upgrades.engine ?? 0}:${upgrades.aerodynamics ?? 0}`
   const cached = bodyCache.get(key)
   if (cached) return cached
   const art = livery ? applyLivery(carArtById[carId], livery) : carArtById[carId]
-  const layer = makeLayer(CAR_WIDTH, CAR_HEIGHT, (ctx) => paintBody(ctx, art, silhouette))
+  const layer = makeLayer(CAR_WIDTH, CAR_HEIGHT, (ctx) => paintBody(ctx, art, silhouette, upgrades))
   bodyCache.set(key, layer)
   return layer
 }
 
-const drawWheel = (ctx: Ctx, wheel: WheelArt, x: number, y: number, angle: number): void => {
+const drawWheel = (
+  ctx: Ctx, wheel: WheelArt, x: number, y: number, angle: number, marking: string | null,
+): void => {
   const { radius, rim } = wheel
   const rimRadius = radius - (rim === 'drag' ? 4 : 2)
   disc(ctx, PALETTE.ink, x, y, radius)
@@ -125,6 +168,14 @@ const drawWheel = (ctx: Ctx, wheel: WheelArt, x: number, y: number, angle: numbe
     rect(ctx, color, x + Math.cos(a) * rimRadius, y + Math.sin(a) * rimRadius, 1, 1)
   }
   rect(ctx, rim === 'drag' ? PALETTE.orange : PALETTE.chrome, x - 1, y - 1, 2, 2)
+  if (marking === null) return
+  // Two arcs of lettering that turn with the wheel.
+  for (const side of [0, Math.PI]) {
+    for (let a = -0.7; a <= 0.7; a += 0.14) {
+      const at = angle + side + a
+      rect(ctx, marking, x + Math.cos(at) * (radius - 1), y + Math.sin(at) * (radius - 1), 1, 1)
+    }
+  }
 }
 
 interface DrawCarOptions {
@@ -134,21 +185,23 @@ interface DrawCarOptions {
   silhouette?: boolean
   bodyLift?: number
   livery?: Livery
+  upgrades?: UpgradeLevels
 }
 
 /** Draws a car with its tyres resting on groundY. */
 export const drawCar = (
   ctx: Ctx, carId: CarId, x: number, groundY: number,
-  { wheelAngle = 0.4, spinAngle = 0, silhouette = false, bodyLift = 0, livery }: DrawCarOptions = {},
+  { wheelAngle = 0.4, spinAngle = 0, silhouette = false, bodyLift = 0, livery, upgrades = {} }: DrawCarOptions = {},
 ): void => {
   const left = Math.round(x)
   const top = Math.round(groundY) - CAR_GROUND_Y
-  ctx.drawImage(getBody(carId, silhouette, livery), left, top - bodyLift)
+  ctx.drawImage(getBody(carId, silhouette, upgrades, livery), left, top - bodyLift)
   if (silhouette) return
   const { wheels, drivenWheel } = carArtById[carId]
+  const marking = TYRE_MARKINGS[upgrades.traction ?? 0] ?? null
   wheels.forEach((wheel, index) => {
     const isDriven = index === (drivenWheel === 'rear' ? 0 : 1)
     const angle = isDriven ? wheelAngle + spinAngle : wheelAngle
-    drawWheel(ctx, wheel, left + wheel.x, top + CAR_GROUND_Y - wheel.radius, angle)
+    drawWheel(ctx, wheel, left + wheel.x, top + CAR_GROUND_Y - wheel.radius, angle, marking)
   })
 }

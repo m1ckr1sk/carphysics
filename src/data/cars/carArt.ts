@@ -26,6 +26,8 @@ export interface CarArt {
   headlight: ArtPoint
   tailLight: ArtPoint
   exhaust: ArtPoint
+  /** Where upgrade parts bolt on: top of the bonnet, rear deck under a wing, and the nose. */
+  mounts: { bonnet: ArtPoint; wing: ArtPoint; nose: ArtPoint }
 }
 
 export const carArtById: Record<CarId, CarArt> = {
@@ -49,6 +51,7 @@ export const carArtById: Record<CarId, CarArt> = {
     headlight: [86, 26],
     tailLight: [8, 24],
     exhaust: [5, 36],
+    mounts: { bonnet: [67, 20], wing: [13, 9], nose: [79, 37] },
   },
   bolt_coupe: {
     paint: ['#d5f3ff', '#6cc4f2', '#2f86c9', '#1f5590', '#16335c'],
@@ -73,6 +76,7 @@ export const carArtById: Record<CarId, CarArt> = {
     headlight: [94, 26],
     tailLight: [4, 25],
     exhaust: [1, 36],
+    mounts: { bonnet: [74, 20], wing: [2, 15], nose: [91, 37] },
   },
   night_stallion: {
     paint: ['#c9c2f2', '#8377c4', '#4b4288', '#302a5c', '#1c193a'],
@@ -105,5 +109,6 @@ export const carArtById: Record<CarId, CarArt> = {
     headlight: [101, 24],
     tailLight: [3, 23],
     exhaust: [36, 36],
+    mounts: { bonnet: [90, 19], wing: [1, 10], nose: [98, 37] },
   },
 }
