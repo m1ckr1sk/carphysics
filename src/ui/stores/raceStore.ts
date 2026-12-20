@@ -2,11 +2,16 @@ import { create } from 'zustand'
 
 import { starterTrackId, trackCatalogById, type TrackDefinition, type TrackId } from '../../data/tracks/tracks'
 import type { CarDefinition } from '../../data/cars/cars'
-import { calculateRaceWinnings } from '../../game/economy/raceWinnings'
+import type { OpponentDefinition } from '../../data/opponents/opponents'
+import { drawForm } from '../../game/ai/opponent'
+import type { Promotion } from '../../game/league/ladder'
 import { createPlaceholderRaceEngineBridge } from '../../game/race/raceEngineBridge'
+import { decideRace, type RaceOutcome } from '../../game/race/raceOutcome'
+import { simulateRun, type SimulatedRun } from '../../game/race/simulateRun'
 import { createStartSequence } from '../../game/race/startSequence'
 import type { RaceStatus, RaceTelemetry } from '../../game/race/types'
 
+import { useLeagueStore } from './leagueStore'
 import { usePlayerStore } from './playerStore'
 
 interface RaceStoreState {
@@ -14,9 +19,15 @@ interface RaceStoreState {
   telemetry: RaceTelemetry
   selectedTrackId: TrackId
   throttlePressed: boolean
-  /** Cash paid for the last finished run. */
-  cashWon: number
-  stageRace: (car: CarDefinition, track: TrackDefinition) => void
+  /** The rival in the current race. */
+  opponent: OpponentDefinition | null
+  /** The rival's whole run, worked out when the race is staged. */
+  opponentRun: SimulatedRun | null
+  /** Set once the player crosses the line. */
+  outcome: RaceOutcome | null
+  /** Ladder progress earned by this race, if any. */
+  promotion: Promotion | null
+  stageRace: (car: CarDefinition, track: TrackDefinition, opponent: OpponentDefinition) => void
   setSelectedTrack: (trackId: TrackId) => void
   setThrottlePressed: (isPressed: boolean) => void
   triggerShift: () => void
@@ -50,10 +61,15 @@ const beginFrameLoop = (
     const status = raceEngine.getStatus()
 
     if (status === 'finished') {
-      // The loop ends here, so each run is paid exactly once.
-      const cashWon = calculateRaceWinnings(telemetry, trackCatalogById[get().selectedTrackId].lengthMeters)
-      usePlayerStore.getState().addCash(cashWon)
-      set({ telemetry, status, cashWon })
+      // The loop ends here, so each race is recorded exactly once.
+      const { selectedTrackId, opponent, opponentRun } = get()
+      const { lengthMeters } = trackCatalogById[selectedTrackId]
+      if (opponent) {
+        const outcome = decideRace(telemetry, opponentRun?.finishMs ?? null, lengthMeters, opponent)
+        usePlayerStore.getState().recordRace(outcome)
+        const promotion = outcome.won ? useLeagueStore.getState().recordWin(opponent.id) : null
+        set({ telemetry, status, outcome, promotion })
+      }
     } else {
       set({ telemetry, status })
     }
@@ -77,16 +93,24 @@ export const useRaceStore = create<RaceStoreState>((set, get) => ({
   status: raceEngine.getStatus(),
   telemetry: raceEngine.getTelemetry(),
   selectedTrackId: starterTrackId,
-  cashWon: 0,
+  opponent: null,
+  opponentRun: null,
+  outcome: null,
+  promotion: null,
   throttlePressed: false,
   setSelectedTrack: (trackId) => {
     set({ selectedTrackId: trackId })
   },
-  stageRace: (car, track) => {
+  stageRace: (car, track, opponent) => {
+    const opponentRun = simulateRun({ car, track }, drawForm(opponent))
     const telemetry = raceEngine.stageRace({ car, track, startSequence: createStartSequence() })
     set({
       status: raceEngine.getStatus(),
       telemetry,
+      opponent,
+      opponentRun,
+      outcome: null,
+      promotion: null,
       throttlePressed: false,
     })
 
@@ -113,6 +137,10 @@ export const useRaceStore = create<RaceStoreState>((set, get) => ({
     set({
       status: raceEngine.getStatus(),
       telemetry,
+      opponent: null,
+      opponentRun: null,
+      outcome: null,
+      promotion: null,
       throttlePressed: false,
     })
   },

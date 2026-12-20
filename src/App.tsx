@@ -2,11 +2,13 @@ import { carCatalog, carCatalogById } from './data/cars/cars'
 import { screenConfigById, type ScreenActionConfig } from './data/screens/screenConfig'
 import { trackCatalogById } from './data/tracks/tracks'
 import { upgradeCatalog } from './data/upgrades/upgrades'
+import { getCurrentRival, getLadder, isChampion } from './game/league/ladder'
 import { GarageScreen } from './ui/screens/GarageScreen'
 import { HomeScreen } from './ui/screens/HomeScreen'
 import { RacePrepScreen } from './ui/screens/RacePrepScreen'
 import { RaceScreen } from './ui/screens/RaceScreen'
 import { useGarageStore } from './ui/stores/garageStore'
+import { useLeagueStore } from './ui/stores/leagueStore'
 import { useNavigationStore } from './ui/stores/navigationStore'
 import { usePlayerStore } from './ui/stores/playerStore'
 import { purchaseCar } from './ui/stores/purchases'
@@ -25,11 +27,18 @@ const App = () => {
   const wins = usePlayerStore((state) => state.wins)
   const losses = usePlayerStore((state) => state.losses)
 
+  const beatenRivalIds = useLeagueStore((state) => state.beatenRivalIds)
+  const pickedRivalId = useLeagueStore((state) => state.pickedRivalId)
+  const pickRival = useLeagueStore((state) => state.pickRival)
+
   const selectedTrackId = useRaceStore((state) => state.selectedTrackId)
   const raceStatus = useRaceStore((state) => state.status)
   const telemetry = useRaceStore((state) => state.telemetry)
   const throttlePressed = useRaceStore((state) => state.throttlePressed)
-  const cashWon = useRaceStore((state) => state.cashWon)
+  const opponent = useRaceStore((state) => state.opponent)
+  const opponentRun = useRaceStore((state) => state.opponentRun)
+  const outcome = useRaceStore((state) => state.outcome)
+  const promotion = useRaceStore((state) => state.promotion)
   const stageRace = useRaceStore((state) => state.stageRace)
   const setThrottlePressed = useRaceStore((state) => state.setThrottlePressed)
   const triggerShift = useRaceStore((state) => state.triggerShift)
@@ -38,6 +47,7 @@ const App = () => {
 
   const selectedCar = carCatalogById[selectedCarId]
   const selectedTrack = trackCatalogById[selectedTrackId]
+  const nextRival = getCurrentRival(beatenRivalIds, pickedRivalId)
   const screenConfig = screenConfigById[currentScreen]
 
   const handleAction = (action: ScreenActionConfig): void => {
@@ -50,7 +60,7 @@ const App = () => {
     }
 
     if (action.type === 'startRace') {
-      stageRace(selectedCar, selectedTrack)
+      stageRace(selectedCar, selectedTrack, nextRival)
       setCurrentScreen('race')
       return
     }
@@ -68,6 +78,8 @@ const App = () => {
           config={screenConfig}
           selectedCar={selectedCar}
           selectedTrack={selectedTrack}
+          rival={nextRival}
+          isLeagueChampion={isChampion(beatenRivalIds)}
           cash={cash}
           reputation={reputation}
           wins={wins}
@@ -78,6 +90,9 @@ const App = () => {
 
       {currentScreen === 'racePrep' && (
         <RacePrepScreen
+          ladder={getLadder(beatenRivalIds)}
+          rival={nextRival}
+          onPickRival={pickRival}
           config={screenConfig}
           selectedCar={selectedCar}
           selectedTrack={selectedTrack}
@@ -99,7 +114,7 @@ const App = () => {
         />
       )}
 
-      {currentScreen === 'race' && (
+      {currentScreen === 'race' && opponent && (
         <RaceScreen
           config={screenConfig}
           selectedCar={selectedCar}
@@ -107,7 +122,10 @@ const App = () => {
           raceStatus={raceStatus}
           telemetry={telemetry}
           throttlePressed={throttlePressed}
-          cashWon={cashWon}
+          opponent={opponent}
+          opponentRun={opponentRun}
+          outcome={outcome}
+          promotion={promotion}
           onAction={handleAction}
           onThrottleChange={setThrottlePressed}
           onShift={triggerShift}

@@ -31,8 +31,20 @@
 
 .progress-meter {
   grid-column: 1 / -1;
-  height: 8px;
+  position: relative;
+  height: 10px;
   background: var(--ink);
+}
+
+/* The rival's place on the track */
+.progress-meter__rival {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 8px;
+  margin-left: -4px;
+  border: 2px solid var(--ink);
+  background: var(--red);
 }
 
 .progress-meter i {
@@ -309,6 +321,26 @@
 }
 
 /* Results board */
+.race-result-panel .result--won {
+  color: var(--green);
+}
+
+.race-result-panel .result--lost {
+  color: var(--orange);
+}
+
+.race-result-panel .race-result-panel__promotion {
+  padding: 6px 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  text-align: center;
+}
+
+.race-result-panel .race-result-panel__margin {
+  margin: 0 0 8px;
+  text-align: center;
+}
+
 .race-result-panel {
   position: absolute;
   top: 12px;
@@ -387,6 +419,14 @@
 
   .showcase__scene {
     height: 370px;
+  }
+
+  .showcase--compact .showcase__scene {
+    height: 330px;
+  }
+
+  .rival-ladder ol {
+    grid-template-columns: 1fr 1fr;
   }
 
   .info-card-grid,
@@ -490,8 +530,12 @@
   }
 
   .race-result-panel h2 {
-    margin-bottom: 2px;
+    margin-bottom: 0;
     font-size: 20px;
+  }
+
+  .race-result-panel .race-result-panel__margin {
+    margin-bottom: 2px;
   }
 
   .race-result-panel > p {
@@ -512,5 +556,12 @@
 @keyframes hold {
   100% {
     visibility: hidden;
+  }
+}
+
+/* Small phones: the dash is idle once the race ends, so give its space to the results */
+@media (orientation: portrait) and (max-height: 780px) {
+  .race-screen:has(.race-result-panel) .race-hud {
+    display: none;
   }
 }

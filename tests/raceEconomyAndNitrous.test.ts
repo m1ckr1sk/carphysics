@@ -71,8 +71,8 @@ describe('projected run', () => {
 
 describe('winnings', () => {
   it('pays for distance and speed, with a minimum', () => {
-    expect(calculateRaceWinnings({ distanceMeters: 402, speedKph: 138 }, 402)).toBe(5166)
-    expect(calculateRaceWinnings({ distanceMeters: 0, speedKph: 0 }, 402)).toBe(500)
+    expect(calculateRaceWinnings({ distanceMeters: 402, speedKph: 138 }, 402, { won: true, payoutMultiplier: 1 })).toBe(5166)
+    expect(calculateRaceWinnings({ distanceMeters: 0, speedKph: 0 }, 402, { won: true, payoutMultiplier: 1 })).toBe(500)
   })
 
   it('adds cash to the player balance', () => {

@@ -66,6 +66,31 @@ export const drawStartLamp = (ctx: Ctx, light: StartLight, isLit: boolean): void
   rect(ctx, PALETTE.gunmetalDark, 3, 1, 14, 2)
 }
 
+export const SOUND_ICON_ART_SIZE = 20
+
+/** A speaker, with a note for music, waves for effects only, or a cross when muted. */
+export const drawSoundIcon = (ctx: Ctx, mode: 'all' | 'effects' | 'off'): void => {
+  const { chrome, yellow, red } = PALETTE
+  rect(ctx, chrome, 1, 7, 4, 6)
+  for (let i = 0; i < 4; i += 1) rect(ctx, chrome, 5 + i, 6 - i, 1, 8 + i * 2)
+  if (mode === 'off') {
+    line(ctx, red, [12, 7], [18, 13])
+    line(ctx, red, [12, 13], [18, 7])
+    line(ctx, red, [13, 7], [19, 13])
+    line(ctx, red, [13, 13], [19, 7])
+  } else if (mode === 'effects') {
+    rect(ctx, yellow, 11, 8, 1, 4)
+    rect(ctx, yellow, 14, 6, 1, 8)
+    rect(ctx, yellow, 17, 4, 1, 12)
+  } else {
+    rect(ctx, yellow, 13, 4, 1, 10)
+    rect(ctx, yellow, 18, 4, 1, 9)
+    rect(ctx, yellow, 13, 3, 6, 2)
+    rect(ctx, yellow, 11, 13, 3, 3)
+    rect(ctx, yellow, 16, 12, 3, 3)
+  }
+}
+
 /** Component icons on a 24x24 grid. */
 export const drawUpgradeIcon = (ctx: Ctx, category: UpgradeCategory): void => {
   const { ink, silver, chrome, gunmetal, orange, red, nitrous, steel, yellow } = PALETTE

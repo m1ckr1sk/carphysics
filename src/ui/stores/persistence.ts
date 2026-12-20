@@ -6,7 +6,9 @@ import {
   type SaveData,
 } from '../../services/save/saveGame.js'
 
+import { useAudioStore } from './audioStore.js'
 import { useGarageStore } from './garageStore.js'
+import { useLeagueStore } from './leagueStore.js'
 import { usePlayerStore } from './playerStore.js'
 
 export type SaveStorage = Pick<Storage, 'getItem' | 'setItem'>
@@ -20,6 +22,8 @@ export interface Persistence {
 const captureSave = (): SaveData => ({
   player: usePlayerStore.getState(),
   garage: useGarageStore.getState(),
+  league: useLeagueStore.getState(),
+  audio: useAudioStore.getState(),
 })
 
 /** Restores the saved game, then saves again whenever progress changes. */
@@ -36,6 +40,8 @@ export const startPersistence = (storage: SaveStorage): Persistence => {
       lastSaved = serializeSave(result.data)
       usePlayerStore.setState(result.data.player)
       useGarageStore.setState(result.data.garage)
+      useLeagueStore.setState(result.data.league)
+      useAudioStore.setState(result.data.audio)
     } else if (result.status === 'newer') {
       canSave = false
       console.warn('This save is from a newer version of the game. Progress will not be saved.')
@@ -72,7 +78,12 @@ export const startPersistence = (storage: SaveStorage): Persistence => {
   }
 
   safeLoad()
-  const unsubscribers = [usePlayerStore.subscribe(save), useGarageStore.subscribe(save)]
+  const unsubscribers = [
+    usePlayerStore.subscribe(save),
+    useGarageStore.subscribe(save),
+    useLeagueStore.subscribe(save),
+    useAudioStore.subscribe(save),
+  ]
   return {
     reload: safeLoad,
     stop: () => {

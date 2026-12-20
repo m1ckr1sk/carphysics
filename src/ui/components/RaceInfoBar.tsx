@@ -6,13 +6,15 @@ import { ActionButtons } from './ActionButtons'
 
 interface RaceInfoBarProps {
   telemetry: RaceTelemetry
+  rivalMeters: number
   trackLengthMeters: number
   actions: readonly ScreenActionConfig[]
   onAction: (action: ScreenActionConfig) => void
 }
 
-export const RaceInfoBar = ({ telemetry, trackLengthMeters, actions, onAction }: RaceInfoBarProps) => {
-  const progress = Math.min(100, (telemetry.distanceMeters / trackLengthMeters) * 100)
+export const RaceInfoBar = ({ telemetry, rivalMeters, trackLengthMeters, actions, onAction }: RaceInfoBarProps) => {
+  const toPercent = (meters: number): number => Math.min(100, (meters / trackLengthMeters) * 100)
+  const progress = toPercent(telemetry.distanceMeters)
   return (
     <div className="race-info plate">
       <p className="readout">
@@ -31,6 +33,7 @@ export const RaceInfoBar = ({ telemetry, trackLengthMeters, actions, onAction }:
         aria-valuenow={Math.round(progress)}
       >
         <i style={{ width: `${progress}%` }} />
+        <b className="progress-meter__rival" style={{ left: `${toPercent(rivalMeters)}%` }} />
       </div>
     </div>
   )

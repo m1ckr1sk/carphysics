@@ -1,5 +1,7 @@
 import { carArtById } from '../../data/cars/carArt'
 import type { CarId } from '../../data/cars/cars'
+import type { Livery } from '../../data/opponents/opponents'
+import { sampleRun, type SimulatedRun } from '../../game/race/simulateRun'
 import { START_LIGHTS, type StartLight } from '../../game/race/startSequence'
 import type { RaceStatus, RaceTelemetry } from '../../game/race/types'
 
@@ -13,6 +15,7 @@ const FOREGROUND_HEIGHT = 22
 const TRACK_HEIGHT = 64
 const BARRIER_HEIGHT = 16
 const LANE_OFFSET_FROM_BOTTOM = 32
+const RIVAL_LANE_OFFSET_FROM_BOTTOM = 59
 const PARALLAX = { cloud: 0.02, skyline: 0.06, warehouse: 0.3, pole: 0.6, foreground: 1.3 } as const
 const SKYLINE_HEIGHT = 84
 const WAREHOUSE_HEIGHT = 80
@@ -36,12 +39,19 @@ const SMOKE = ['#e3e8ec', '#c3cad0', '#a8b1b9', '#8a939b']
 
 interface Particle { x: number; y: number; vx: number; vy: number; age: number; life: number }
 
+export interface RivalEntry {
+  livery: Livery
+  /** Null while the cars wait in race prep. */
+  run: SimulatedRun | null
+}
+
 export interface RaceFrame {
   carId: CarId
   telemetry: RaceTelemetry
   status: RaceStatus
   throttlePressed: boolean
   trackLengthMeters: number
+  rival: RivalEntry
   reducedMotion: boolean
 }
 
@@ -227,6 +237,20 @@ const drawFinishGantry = (ctx: Ctx, x: number, top: number): void => {
   text(ctx, PALETTE.ink, 'FINISH', x - 18, top - 81, 2)
 }
 
+/** Shows how far away the rival is once their car leaves the screen. */
+const drawGapPlate = (ctx: Ctx, gapMeters: number, isAhead: boolean, width: number, y: number): void => {
+  const label = `${gapMeters}M`
+  const plateWidth = label.length * GLYPH_ADVANCE + 15
+  const x = isAhead ? width - plateWidth - 3 : 3
+  rect(ctx, PALETTE.ink, x, y, plateWidth, 13)
+  rect(ctx, isAhead ? PALETTE.red : PALETTE.green, x + 1, y + 1, plateWidth - 2, 11)
+  const tipX = isAhead ? x + plateWidth - 4 : x + 3
+  for (let i = 0; i < 4; i += 1) {
+    rect(ctx, PALETTE.ink, isAhead ? tipX - i : tipX + i, y + 6 - i, 1, i * 2 + 1)
+  }
+  text(ctx, PALETTE.ink, label, isAhead ? x + 4 : x + 10, y + 4)
+}
+
 const drawFlame = (ctx: Ctx, x: number, y: number, length: number, blue: boolean): void => {
   const [outer, inner] = blue ? [PALETTE.nitrous, PALETTE.chrome] : [PALETTE.orange, PALETTE.yellow]
   rect(ctx, outer, x - length, y - 1, length, 3)
@@ -253,6 +277,9 @@ export const createRaceScene = () => {
   let spinAngle = 0
   let coastMeters = 0
   let coastSpeed = 0
+  let finishedSeconds = 0
+  let rivalGear = 1
+  let rivalBurst = 0
 
   const advance = (frame: RaceFrame, time: number): number => {
     const { telemetry, status } = frame
@@ -273,28 +300,62 @@ export const createRaceScene = () => {
     if (status === 'finished') {
       coastSpeed *= Math.exp(-COAST_DECAY * delta)
       coastMeters += coastSpeed * delta
+      finishedSeconds += delta
     } else {
       coastSpeed = telemetry.speedKph / 3.6
       coastMeters = 0
+      finishedSeconds = 0
     }
     return delta
   }
 
-  const updateSmoke = (ctx: Ctx, frame: RaceFrame, delta: number, wheelX: number, groundY: number): void => {
-    const { wheelspin, speedKph } = frame.telemetry
-    const isLaunching = frame.status === 'running' && frame.throttlePressed && speedKph < BURNOUT_SPEED_KPH
-    const smokeRate = wheelspin ? WHEELSPIN_SMOKE_PER_SECOND : SMOKE_PER_SECOND
-    if ((wheelspin || isLaunching) && particles.length < MAX_PARTICLES && Math.random() < delta * smokeRate) {
-      particles.push({ x: wheelX, y: groundY - 2, vx: -30 - Math.random() * 40, vy: -5 - Math.random() * 14, age: 0, life: 0.8 })
-    }
+  const emitSmoke = (perSecond: number, delta: number, wheelX: number, groundY: number): void => {
+    if (particles.length >= MAX_PARTICLES || Math.random() >= delta * perSecond) return
+    particles.push({ x: wheelX, y: groundY - 2, vx: -30 - Math.random() * 40, vy: -5 - Math.random() * 14, age: 0, life: 0.8 })
+  }
+
+  const drawSmoke = (ctx: Ctx, delta: number, speedKph: number): void => {
     particles = particles.filter((particle) => particle.age < particle.life)
     particles.forEach((particle) => {
       particle.age += delta
-      particle.x += (particle.vx - frame.telemetry.speedKph) * delta
+      particle.x += (particle.vx - speedKph) * delta
       particle.y += particle.vy * delta
       const stage = Math.min(SMOKE.length - 1, Math.floor((particle.age / particle.life) * SMOKE.length))
       disc(ctx, SMOKE[stage], particle.x, particle.y, 2 + stage)
     })
+  }
+
+  const drawRival = (
+    ctx: Ctx, frame: RaceFrame, delta: number, time: number,
+    { groundY, width, toScreenX, playerMeters }: {
+      groundY: number; width: number; toScreenX: (meters: number) => number; playerMeters: number
+    },
+  ): void => {
+    const { carId, rival, telemetry } = frame
+    const art = carArtById[carId]
+    const sample = rival.run
+      ? sampleRun(rival.run, telemetry.elapsedMs + finishedSeconds * 1000)
+      : { distanceMeters: 0, speedKph: 0, gear: 1, isBoosting: false }
+    rivalBurst = sample.gear > rivalGear ? SHIFT_BURST_SECONDS : Math.max(0, rivalBurst - delta)
+    rivalGear = sample.gear
+
+    const x = Math.round(toScreenX(sample.distanceMeters)) - CAR_WIDTH - 4
+    const gapMeters = Math.round(Math.abs(sample.distanceMeters - playerMeters))
+    if (x >= width || x <= -CAR_WIDTH) {
+      drawGapPlate(ctx, gapMeters, x >= width, width, groundY - 24)
+      return
+    }
+
+    dither(ctx, PALETTE.ink, x + 6, groundY - 2, CAR_WIDTH - 16, 4, 0.75)
+    if (sample.speedKph > 0 && sample.speedKph < BURNOUT_SPEED_KPH && frame.status === 'running') {
+      emitSmoke(SMOKE_PER_SECOND / 2, delta, x + art.wheels[art.drivenWheel === 'rear' ? 0 : 1].x - 6, groundY)
+    }
+    drawCar(ctx, carId, x, groundY, {
+      wheelAngle: sample.distanceMeters / WHEEL_RADIUS_M, livery: rival.livery,
+    })
+    const exhaustY = groundY - CAR_GROUND_Y + art.exhaust[1]
+    if (sample.isBoosting) drawFlame(ctx, x + art.exhaust[0], exhaustY, 13 + (Math.floor(time * 24) % 3) * 3, true)
+    else if (rivalBurst > 0) drawFlame(ctx, x + art.exhaust[0], exhaustY, 8 + Math.ceil(rivalBurst * 22), false)
   }
 
   return (ctx: Ctx, width: number, height: number, time: number, frame: RaceFrame): void => {
@@ -343,9 +404,19 @@ export const createRaceScene = () => {
       }
     }
 
+    drawRival(ctx, frame, delta, time, {
+      groundY: height - RIVAL_LANE_OFFSET_FROM_BOTTOM, width, toScreenX: worldX, playerMeters: meters,
+    })
+
     const art = carArtById[frame.carId]
     dither(ctx, PALETTE.ink, carX + 6, laneY - 2, CAR_WIDTH - 16, 5, 0.75)
-    updateSmoke(ctx, frame, delta, carX + art.wheels[art.drivenWheel === 'rear' ? 0 : 1].x - 6, laneY)
+    const { wheelspin, speedKph } = telemetry
+    const isLaunching = frame.status === 'running' && frame.throttlePressed && speedKph < BURNOUT_SPEED_KPH
+    if (wheelspin || isLaunching) {
+      const wheelX = carX + art.wheels[art.drivenWheel === 'rear' ? 0 : 1].x - 6
+      emitSmoke(wheelspin ? WHEELSPIN_SMOKE_PER_SECOND : SMOKE_PER_SECOND, delta, wheelX, laneY)
+    }
+    drawSmoke(ctx, delta, speedKph)
     const engineOn = frame.status === 'running' || frame.status === 'countdown'
     const rumble = engineOn && !frame.reducedMotion && Math.floor(time * 18) % 2 === 0 ? 1 : 0
     drawCar(ctx, frame.carId, carX, laneY, {

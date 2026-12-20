@@ -1,4 +1,9 @@
 import { carCatalogById, starterCarId, type CarId } from '../../data/cars/cars.js'
+import { opponentCatalog } from '../../data/opponents/opponents.js'
+
+/** The order the sound button steps through. */
+export const AUDIO_MODES = ['all', 'effects', 'off'] as const
+export type AudioMode = (typeof AUDIO_MODES)[number]
 
 export const SAVE_KEY = 'drag-dominion.save'
 export const DAMAGED_SAVE_KEY = `${SAVE_KEY}.damaged`
@@ -16,9 +21,19 @@ export interface GarageSave {
   selectedCarId: CarId
 }
 
+export interface LeagueSave {
+  beatenRivalIds: readonly string[]
+}
+
+export interface AudioSave {
+  mode: AudioMode
+}
+
 export interface SaveData {
   player: PlayerSave
   garage: GarageSave
+  league: LeagueSave
+  audio: AudioSave
 }
 
 /** 'newer' means a later release wrote the save, so this one must not overwrite it. */
@@ -37,11 +52,13 @@ const isCarId = (value: unknown): value is CarId =>
 const readCount = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : fallback
 
-export const serializeSave = ({ player, garage }: SaveData): string =>
+export const serializeSave = ({ player, garage, league, audio }: SaveData): string =>
   JSON.stringify({
     version: SAVE_VERSION,
     player: { cash: player.cash, reputation: player.reputation, wins: player.wins, losses: player.losses },
     garage: { ownedCarIds: garage.ownedCarIds, selectedCarId: garage.selectedCarId },
+    league: { beatenRivalIds: league.beatenRivalIds },
+    audio: { mode: audio.mode },
   })
 
 const readPlayer = (raw: JsonObject, defaults: PlayerSave): PlayerSave => ({
@@ -59,6 +76,17 @@ const readGarage = (raw: unknown, defaults: GarageSave): GarageSave => {
   return { ownedCarIds, selectedCarId }
 }
 
+/** Saves made before the ladder existed have no league section, so they start at the bottom. */
+const readLeague = (raw: unknown, defaults: LeagueSave): LeagueSave => {
+  if (!isObject(raw) || !Array.isArray(raw.beatenRivalIds)) return defaults
+  const savedIds: unknown[] = raw.beatenRivalIds
+  return { beatenRivalIds: opponentCatalog.map(({ id }) => id).filter((id) => savedIds.includes(id)) }
+}
+
+const readAudio = (raw: unknown, defaults: AudioSave): AudioSave => ({
+  mode: AUDIO_MODES.find((mode) => isObject(raw) && raw.mode === mode) ?? defaults.mode,
+})
+
 /** Reads a save defensively: one bad field falls back to its default instead of losing the rest. */
 export const parseSave = (text: string, defaults: SaveData): LoadResult => {
   let raw: unknown
@@ -74,6 +102,11 @@ export const parseSave = (text: string, defaults: SaveData): LoadResult => {
 
   return {
     status: 'loaded',
-    data: { player: readPlayer(raw.player, defaults.player), garage: readGarage(raw.garage, defaults.garage) },
+    data: {
+      player: readPlayer(raw.player, defaults.player),
+      garage: readGarage(raw.garage, defaults.garage),
+      league: readLeague(raw.league, defaults.league),
+      audio: readAudio(raw.audio, defaults.audio),
+    },
   }
 }

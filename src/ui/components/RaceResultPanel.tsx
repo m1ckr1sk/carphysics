@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import type { Promotion } from '../../game/league/ladder'
+import type { RaceOutcome } from '../../game/race/raceOutcome'
 import { SHIFT_WINDOWS } from '../../game/race/shiftWindows'
 import type { RaceTelemetry, ShiftRating } from '../../game/race/types'
 import { formatReaction, formatSeconds } from '../format'
@@ -10,7 +12,9 @@ const SLOW_REACTION_MS = 500
 
 interface RaceResultPanelProps {
   telemetry: RaceTelemetry
-  cashWon: number
+  outcome: RaceOutcome
+  opponentName: string
+  promotion: Promotion | null
 }
 
 /** Runs from 0 to 1 so every figure on the board counts up together. */
@@ -51,7 +55,18 @@ const getAdvice = ({ reactionMs, jumpedStart, lastShiftRating }: RaceTelemetry):
     : shiftAdvice[lastShiftRating]
 }
 
-export const RaceResultPanel = ({ telemetry, cashWon }: RaceResultPanelProps) => {
+const describeMargin = ({ won, marginMs, reputationWon }: RaceOutcome, opponentName: string): string => {
+  if (marginMs === null) return `${opponentName} did not finish`
+  const margin = `${(marginMs / 1000).toFixed(2)} sec`
+  return won ? `Beat ${opponentName} by ${margin}. Rep +${reputationWon}` : `${opponentName} beat you by ${margin}`
+}
+
+const describePromotion = (promotion: Promotion): string =>
+  promotion.kind === 'title'
+    ? 'You are the league champion!'
+    : `New rival: ${promotion.opponent.name} pays ${promotion.opponent.payoutMultiplier}x cash.`
+
+export const RaceResultPanel = ({ telemetry, outcome, opponentName, promotion }: RaceResultPanelProps) => {
   const count = useCountUp()
   const stats = [
     { label: 'Race Time', value: `${formatSeconds(telemetry.elapsedMs * count)} sec` },
@@ -68,7 +83,8 @@ export const RaceResultPanel = ({ telemetry, cashWon }: RaceResultPanelProps) =>
 
   return (
     <div className="race-result-panel plate">
-      <h2>Run Complete</h2>
+      <h2 className={outcome.won ? 'result--won' : 'result--lost'}>{outcome.won ? 'You Win' : 'You Lose'}</h2>
+      <p className="race-result-panel__margin">{describeMargin(outcome, opponentName)}</p>
       <dl>
         {stats.map((stat) => (
           <div key={stat.label}>
@@ -78,10 +94,14 @@ export const RaceResultPanel = ({ telemetry, cashWon }: RaceResultPanelProps) =>
         ))}
         <div className="race-result-panel__cash">
           <dt>Cash Won</dt>
-          <dd>${Math.round(cashWon * count).toLocaleString()}</dd>
+          <dd>${Math.round(outcome.cashWon * count).toLocaleString()}</dd>
         </div>
       </dl>
-      <p>{getAdvice(telemetry)}</p>
+      {promotion ? (
+        <p className="race-result-panel__promotion">{describePromotion(promotion)}</p>
+      ) : (
+        <p>{getAdvice(telemetry)}</p>
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { carArtById, type CarArt, type WheelArt } from '../../data/cars/carArt'
 import type { CarId } from '../../data/cars/cars'
+import type { Livery } from '../../data/opponents/opponents'
 
 import { PALETTE } from './palette'
 import { disc, isInside, line, makeLayer, rect, type Ctx } from './pixel'
@@ -90,11 +91,18 @@ const paintBody = (ctx: Ctx, art: CarArt, silhouette: boolean): void => {
 
 const bodyCache = new Map<string, HTMLCanvasElement>()
 
-const getBody = (carId: CarId, silhouette: boolean): HTMLCanvasElement => {
-  const key = `${carId}:${String(silhouette)}`
+const applyLivery = (art: CarArt, { paint, stripe }: Livery): CarArt => ({
+  ...art,
+  paint,
+  stripe: art.stripe && { ...art.stripe, color: stripe },
+})
+
+const getBody = (carId: CarId, silhouette: boolean, livery?: Livery): HTMLCanvasElement => {
+  const key = `${carId}:${String(silhouette)}:${livery?.id ?? 'factory'}`
   const cached = bodyCache.get(key)
   if (cached) return cached
-  const layer = makeLayer(CAR_WIDTH, CAR_HEIGHT, (ctx) => paintBody(ctx, carArtById[carId], silhouette))
+  const art = livery ? applyLivery(carArtById[carId], livery) : carArtById[carId]
+  const layer = makeLayer(CAR_WIDTH, CAR_HEIGHT, (ctx) => paintBody(ctx, art, silhouette))
   bodyCache.set(key, layer)
   return layer
 }
@@ -125,16 +133,17 @@ interface DrawCarOptions {
   spinAngle?: number
   silhouette?: boolean
   bodyLift?: number
+  livery?: Livery
 }
 
 /** Draws a car with its tyres resting on groundY. */
 export const drawCar = (
   ctx: Ctx, carId: CarId, x: number, groundY: number,
-  { wheelAngle = 0.4, spinAngle = 0, silhouette = false, bodyLift = 0 }: DrawCarOptions = {},
+  { wheelAngle = 0.4, spinAngle = 0, silhouette = false, bodyLift = 0, livery }: DrawCarOptions = {},
 ): void => {
   const left = Math.round(x)
   const top = Math.round(groundY) - CAR_GROUND_Y
-  ctx.drawImage(getBody(carId, silhouette), left, top - bodyLift)
+  ctx.drawImage(getBody(carId, silhouette, livery), left, top - bodyLift)
   if (silhouette) return
   const { wheels, drivenWheel } = carArtById[carId]
   wheels.forEach((wheel, index) => {

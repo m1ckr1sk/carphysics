@@ -8,6 +8,7 @@ import App from './App'
 import './index.css'
 import './race.css'
 import { SAVE_KEY } from './services/save/saveGame'
+import { startAudio } from './ui/audio/audioDirector'
 import { startPersistence } from './ui/stores/persistence'
 
 const startSaving = (): void => {
@@ -24,6 +25,7 @@ const startSaving = (): void => {
 }
 
 startSaving()
+startAudio()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

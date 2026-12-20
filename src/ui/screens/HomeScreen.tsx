@@ -1,15 +1,20 @@
 import type { CarDefinition } from '../../data/cars/cars'
+import type { OpponentDefinition } from '../../data/opponents/opponents'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
 import type { TrackDefinition } from '../../data/tracks/tracks'
 
 import { ActionButtons } from '../components/ActionButtons'
+import { RankTag } from '../components/RankTag'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { WorkshopShowcase } from '../components/Showcase'
+import { SoundButton } from '../components/SoundButton'
 
 interface HomeScreenProps {
   config: ScreenConfig
   selectedCar: CarDefinition
   selectedTrack: TrackDefinition
+  rival: OpponentDefinition
+  isLeagueChampion: boolean
   cash: number
   reputation: number
   wins: number
@@ -21,6 +26,8 @@ export const HomeScreen = ({
   config,
   selectedCar,
   selectedTrack,
+  rival,
+  isLeagueChampion,
   cash,
   reputation,
   wins,
@@ -46,12 +53,18 @@ export const HomeScreen = ({
     </div>
 
     <ScreenHeader title={config.title} subtitle={config.subtitle} isLogo />
-    <WorkshopShowcase car={selectedCar} />
+    <div className="sound-corner">
+      <WorkshopShowcase car={selectedCar} />
+      <SoundButton />
+    </div>
 
     <article className="info-card plate">
-      <h2>Next Race</h2>
-      <p>{selectedTrack.name}</p>
-      <small>{selectedTrack.locationLabel}</small>
+      <h2>{isLeagueChampion ? 'League Champion' : 'Next Race'}</h2>
+      <p>
+        {rival.name}
+        <RankTag rank={rival.rank} />
+      </p>
+      <small>At {selectedTrack.name}</small>
     </article>
 
     <ActionButtons actions={config.actions} onAction={onAction} />

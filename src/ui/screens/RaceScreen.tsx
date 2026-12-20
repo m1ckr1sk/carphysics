@@ -1,12 +1,17 @@
 import type { CarDefinition } from '../../data/cars/cars'
+import type { OpponentDefinition } from '../../data/opponents/opponents'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
 import type { TrackDefinition } from '../../data/tracks/tracks'
+import type { Promotion } from '../../game/league/ladder'
+import type { RaceOutcome } from '../../game/race/raceOutcome'
+import { sampleRun, type SimulatedRun } from '../../game/race/simulateRun'
 import type { RaceStatus, RaceTelemetry } from '../../game/race/types'
 
 import { RaceHudOverlay } from '../components/RaceHudOverlay'
 import { RaceInfoBar } from '../components/RaceInfoBar'
 import { RaceResultPanel } from '../components/RaceResultPanel'
 import { RaceScene } from '../components/RaceScene'
+import { SoundButton } from '../components/SoundButton'
 import { ShiftCallout } from '../components/ShiftCallout'
 import { StartLights } from '../components/StartLights'
 
@@ -17,7 +22,10 @@ interface RaceScreenProps {
   raceStatus: RaceStatus
   telemetry: RaceTelemetry
   throttlePressed: boolean
-  cashWon: number
+  opponent: OpponentDefinition
+  opponentRun: SimulatedRun | null
+  outcome: RaceOutcome | null
+  promotion: Promotion | null
   onAction: (action: ScreenActionConfig) => void
   onThrottleChange: (isPressed: boolean) => void
   onShift: () => void
@@ -31,7 +39,10 @@ export const RaceScreen = ({
   raceStatus,
   telemetry,
   throttlePressed,
-  cashWon,
+  opponent,
+  opponentRun,
+  outcome,
+  promotion,
   onAction,
   onThrottleChange,
   onShift,
@@ -40,20 +51,23 @@ export const RaceScreen = ({
   <section className="race-screen" aria-label={selectedTrack.name}>
     <RaceInfoBar
       telemetry={telemetry}
+      rivalMeters={opponentRun ? sampleRun(opponentRun, telemetry.elapsedMs).distanceMeters : 0}
       trackLengthMeters={selectedTrack.lengthMeters}
       actions={config.actions}
       onAction={onAction}
     />
-    <div className="race-viewport">
+    <div className="race-viewport sound-corner">
       <RaceScene
         carId={selectedCar.id}
         telemetry={telemetry}
         status={raceStatus}
         throttlePressed={throttlePressed}
         trackLengthMeters={selectedTrack.lengthMeters}
+        rival={{ livery: opponent.livery, run: opponentRun }}
       />
-      {raceStatus === 'finished' ? (
-        <RaceResultPanel telemetry={telemetry} cashWon={cashWon} />
+      <SoundButton />
+      {outcome ? (
+        <RaceResultPanel telemetry={telemetry} outcome={outcome} opponentName={opponent.name} promotion={promotion} />
       ) : (
         <>
           <StartLights status={raceStatus} telemetry={telemetry} />

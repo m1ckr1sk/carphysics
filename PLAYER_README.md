@@ -81,7 +81,20 @@ The current UI is touch-friendly and works well on phones and tablets. With a mo
 
 ### 4. Race goal
 
-The objective is to finish the quarter-mile run as quickly as possible.
+Beat your rival to the end of the quarter mile. Rivals always drive the same model as you, so skill decides it.
+
+The league ladder has four ranks. Beat a rival to unlock the next one. You can go back and race anyone you have already beaten.
+
+| Rank | Winner's cash | Reputation |
+| --- | --- | --- |
+| Rookie | Basic purse | +5 |
+| Club | 1.5x | +10 |
+| Pro | 2x | +20 |
+| Champion | 3x | +40 |
+
+Your opponent runs in the far lane. The red marker on the progress bar shows where they are. If they leave the screen, a plate shows how far ahead (red) or behind (green) they are.
+
+The winner is whoever takes less time from green, so a quick reaction counts.
 
 To do that, you need to:
 
@@ -94,14 +107,21 @@ To do that, you need to:
 
 After the run:
 
-- check your ET and performance summary
+- see whether you won, by how much, and how to improve
+- collect your cash. The loser still earns 55% of the basic purse, whoever they raced
 - buy a new car in the garage once you have the cash. Cars you cannot afford yet show as silhouettes with the amount you still need
 - upgrades are listed but cannot be fitted yet
 - race again to keep progressing
 
-### 6. Saving
+### 6. Sound
 
-The game saves automatically in your browser: cash, reputation, win/loss record, owned cars and selected car. There is no save button.
+The music and sound effects start the first time you tap or press a key, because browsers block sound before that.
+
+The speaker button, on the home screen and during races, steps through music and effects, effects only, and off. The M key does the same on any screen. Your choice is saved.
+
+### 7. Saving
+
+The game saves automatically in your browser: cash, reputation, win/loss record, ladder progress, owned cars and selected car. There is no save button.
 
 - The save belongs to one browser on one device. It does not follow you elsewhere.
 - Clearing site data, or playing in a private window, loses the save.

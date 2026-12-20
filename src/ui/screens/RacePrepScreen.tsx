@@ -1,13 +1,16 @@
 import { useMemo } from 'react'
 
 import type { CarDefinition } from '../../data/cars/cars'
+import type { OpponentDefinition } from '../../data/opponents/opponents'
 import type { ScreenActionConfig, ScreenConfig } from '../../data/screens/screenConfig'
 import type { TrackDefinition } from '../../data/tracks/tracks'
+import type { Rung } from '../../game/league/ladder'
 import { projectRunMs } from '../../game/race/projectedRun'
 import { createTelemetry } from '../../game/race/raceEngineBridge'
 
 import { ActionButtons } from '../components/ActionButtons'
 import { RaceScene } from '../components/RaceScene'
+import { RivalLadder } from '../components/RivalLadder'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { formatSeconds } from '../format'
 
@@ -18,6 +21,9 @@ interface RacePrepScreenProps {
   config: ScreenConfig
   selectedCar: CarDefinition
   selectedTrack: TrackDefinition
+  ladder: readonly Rung[]
+  rival: OpponentDefinition
+  onPickRival: (id: string) => void
   onAction: (action: ScreenActionConfig) => void
 }
 
@@ -25,6 +31,9 @@ export const RacePrepScreen = ({
   config,
   selectedCar,
   selectedTrack,
+  ladder,
+  rival,
+  onPickRival,
   onAction,
 }: RacePrepScreenProps) => {
   const projectedMs = useMemo(
@@ -36,10 +45,10 @@ export const RacePrepScreen = ({
     <section className="screen-layout">
       <ScreenHeader
         title={config.title}
-        subtitle={config.subtitle}
+        subtitle={`${selectedTrack.name}, ${selectedTrack.lengthMeters}m`}
       />
 
-      <div className="showcase">
+      <div className="showcase showcase--compact">
         <RaceScene
           className="showcase__scene"
           artHeight={PREVIEW_ART_HEIGHT}
@@ -48,30 +57,16 @@ export const RacePrepScreen = ({
           status="idle"
           throttlePressed={false}
           trackLengthMeters={selectedTrack.lengthMeters}
+          rival={{ livery: rival.livery, run: null }}
         />
       </div>
 
-      <div className="info-card-grid">
-        <article className="info-card plate">
-          <h2>Selected Car</h2>
-          <p>{selectedCar.name}</p>
-          <small>
-            Tier {selectedCar.tier} · {selectedCar.gears} speed gearbox
-          </small>
-        </article>
+      <RivalLadder ladder={ladder} selectedId={rival.id} onPick={onPickRival} />
 
-        <article className="info-card plate">
-          <h2>Track Setup</h2>
-          <p>{selectedTrack.name}</p>
-          <small>{selectedTrack.lengthMeters}m sprint</small>
-        </article>
-
-        <article className="info-card plate">
-          <h2>Projected ET</h2>
-          <p>{projectedMs === null ? '--' : `${formatSeconds(projectedMs)}s`}</p>
-          <small>Perfect shifts, no nitrous</small>
-        </article>
-      </div>
+      <article className="info-card plate">
+        <p>{selectedCar.name}</p>
+        <small>{projectedMs === null ? '' : `Clean run ${formatSeconds(projectedMs)}s without nitrous`}</small>
+      </article>
 
       <ActionButtons actions={config.actions} onAction={onAction} />
     </section>
