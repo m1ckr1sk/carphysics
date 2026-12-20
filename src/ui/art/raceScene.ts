@@ -41,6 +41,8 @@ const SMOKE = ['#e3e8ec', '#c3cad0', '#a8b1b9', '#8a939b']
 interface Particle { x: number; y: number; vx: number; vy: number; age: number; life: number }
 
 export interface RivalEntry {
+  carId: CarId
+  upgrades: UpgradeLevels
   livery: Livery
   /** Null while the cars wait in race prep. */
   run: SimulatedRun | null
@@ -48,7 +50,6 @@ export interface RivalEntry {
 
 export interface RaceFrame {
   carId: CarId
-  /** The player's fitted parts. The rival uses the same model without them. */
   upgrades: UpgradeLevels
   telemetry: RaceTelemetry
   status: RaceStatus
@@ -334,8 +335,8 @@ export const createRaceScene = () => {
       groundY: number; width: number; toScreenX: (meters: number) => number; playerMeters: number
     },
   ): void => {
-    const { carId, rival, telemetry } = frame
-    const art = carArtById[carId]
+    const { rival, telemetry } = frame
+    const art = carArtById[rival.carId]
     const sample = rival.run
       ? sampleRun(rival.run, telemetry.elapsedMs + finishedSeconds * 1000)
       : { distanceMeters: 0, speedKph: 0, gear: 1, isBoosting: false }
@@ -353,8 +354,8 @@ export const createRaceScene = () => {
     if (sample.speedKph > 0 && sample.speedKph < BURNOUT_SPEED_KPH && frame.status === 'running') {
       emitSmoke(SMOKE_PER_SECOND / 2, delta, x + art.wheels[art.drivenWheel === 'rear' ? 0 : 1].x - 6, groundY)
     }
-    drawCar(ctx, carId, x, groundY, {
-      wheelAngle: sample.distanceMeters / WHEEL_RADIUS_M, livery: rival.livery,
+    drawCar(ctx, rival.carId, x, groundY, {
+      wheelAngle: sample.distanceMeters / WHEEL_RADIUS_M, livery: rival.livery, upgrades: rival.upgrades,
     })
     const exhaustY = groundY - CAR_GROUND_Y + art.exhaust[1]
     if (sample.isBoosting) drawFlame(ctx, x + art.exhaust[0], exhaustY, 13 + (Math.floor(time * 24) % 3) * 3, true)

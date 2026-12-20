@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 
 import type { TouchControlConfig, TouchControlId } from '../../data/screens/screenConfig'
 import type { RaceStatus } from '../../game/race/types'
+import { canBoost } from '../../game/race/nitrous'
 
 import { useRaceKeys } from './useRaceKeys'
 
-const MIN_NITROUS_CHARGE = 0.2
 
 type InputSource = 'pointer' | 'keyboard'
 
@@ -126,7 +126,7 @@ export const TouchControls = ({
             <button
               key={control.id}
               type="button"
-              disabled={!enabledControls.includes(control) || (isNitrous && nitrousCharge < MIN_NITROUS_CHARGE)}
+              disabled={!enabledControls.includes(control) || (isNitrous && !canBoost(nitrousCharge))}
               className={`touch-button touch-button--${control.id}`}
               onClick={isNitrous ? onNitrous : onShift}
             >

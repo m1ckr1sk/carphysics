@@ -1,12 +1,12 @@
 import type { RaceEngineBridge, RaceStartConfig, RaceStatus, RaceTelemetry, ShiftRating } from './types.js'
 import { logRaceDebug } from './debugLogger.js'
+import { canBoost, afterBurst } from './nitrous.js'
 import { MAX_RPM, SHIFT_WINDOWS } from './shiftWindows.js'
 
 const IDLE_RPM = 1100
 const MAX_GEAR = 6
 const SHIFT_DROP_RPM = 1900
 const NITROUS_DURATION_MS = 950
-const NITROUS_DRAIN = 0.2
 /** Extra drive from nitrous on a factory car. */
 const NITROUS_EXTRA_FORCE = 0.4
 /** Jump-start penalty: for this long on the throttle, most of the drive is lost to wheelspin. */
@@ -14,7 +14,6 @@ const WHEELSPIN_DURATION_MS = 1000
 const WHEELSPIN_FORCE_MULTIPLIER = 0.35
 /** Revs flare while spinning, but stay below the shift windows so the lights never mislead. */
 const WHEELSPIN_RPM = 5200
-const NITROUS_RECHARGE_PER_SECOND = 0.06
 const MAX_FRAME_DELTA_MS = 100
 const GEAR_RATIOS = [3.2, 2.26, 1.68, 1.29, 1.04, 0.82]
 const FINAL_DRIVE_RATIO = 3.42
@@ -131,7 +130,9 @@ export const createPlaceholderRaceEngineBridge = ({
       const { startSequence } = config
       countdownRemainingMs = startSequence ? startSequence.redMs + startSequence.amberMs : 0
       status = startSequence ? 'countdown' : 'running'
-      telemetry = { ...createTelemetry(), startLight: startSequence ? 'red' : 'green' }
+      // Nitrous does not recharge in a race: the bottle holds whatever the player last paid for.
+      const nitrousCharge = config.nitrousCharge ?? 1
+      telemetry = { ...createTelemetry(), nitrousCharge, startLight: startSequence ? 'red' : 'green' }
       wheelspinRemainingMs = 0
       drivenRpm = IDLE_RPM
       speedMetersPerSecond = 0
@@ -195,14 +196,14 @@ export const createPlaceholderRaceEngineBridge = ({
       return telemetry
     },
     triggerNitrous() {
-      if (status !== 'running' || telemetry.nitrousCharge < NITROUS_DRAIN) {
+      if (status !== 'running' || !canBoost(telemetry.nitrousCharge)) {
         return telemetry
       }
 
       nitrousBoostRemainingMs = NITROUS_DURATION_MS
       telemetry = {
         ...telemetry,
-        nitrousCharge: clamp(telemetry.nitrousCharge - NITROUS_DRAIN, 0, 1),
+        nitrousCharge: afterBurst(telemetry.nitrousCharge),
       }
 
       debugRaceState('nitrous', {
@@ -291,18 +292,7 @@ export const createPlaceholderRaceEngineBridge = ({
         distanceMeters: telemetry.distanceMeters + speedMetersPerSecond * deltaSeconds,
       }
 
-      if (nitrousBoostRemainingMs > 0) {
-        nitrousBoostRemainingMs = Math.max(0, nitrousBoostRemainingMs - frameDeltaMs)
-      } else {
-        telemetry = {
-          ...telemetry,
-          nitrousCharge: clamp(
-            telemetry.nitrousCharge + NITROUS_RECHARGE_PER_SECOND * deltaSeconds,
-            0,
-            1,
-          ),
-        }
-      }
+      nitrousBoostRemainingMs = Math.max(0, nitrousBoostRemainingMs - frameDeltaMs)
 
       syncRpm()
 

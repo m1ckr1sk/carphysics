@@ -1,5 +1,6 @@
 import { carCatalogById } from '../../data/cars/cars'
 import { detectRaceSounds } from '../../game/race/raceSounds'
+import { countStages } from '../../game/upgrades/tuning'
 import { createAudioSystem, type AudioSystem } from '../../services/audio/audioSystem'
 import type { CarSound } from '../../services/audio/carSound'
 import { useAudioStore } from '../stores/audioStore'
@@ -14,9 +15,7 @@ const LAUNCH_SLIP_KPH = 45
 const MUTE_KEY = 'KeyM'
 
 const countFittedStages = ({ upgradeLevels }: ReturnType<typeof useGarageStore.getState>): number =>
-  Object.values(upgradeLevels)
-    .flatMap((levels) => Object.values(levels))
-    .reduce((total, level) => total + level, 0)
+  Object.values(upgradeLevels).reduce((total, levels) => total + countStages(levels), 0)
 
 type RaceState = ReturnType<typeof useRaceStore.getState>
 
@@ -79,7 +78,10 @@ export const startAudio = (): void => {
       followRace(system)
       useGarageStore.subscribe((after, before) => {
         const hasNewCar = after.ownedCarIds.length > before.ownedCarIds.length
-        if (hasNewCar || countFittedStages(after) > countFittedStages(before)) system.play('purchase')
+        const wasRefilled = Object.entries(after.nitrousCharge).some(
+          ([id, charge]) => charge === 1 && (before.nitrousCharge[id as keyof typeof before.nitrousCharge] ?? 1) < 1,
+        )
+        if (hasNewCar || wasRefilled || countFittedStages(after) > countFittedStages(before)) system.play('purchase')
       })
     }
     audio.unlock()

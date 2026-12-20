@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { carCatalog, carCatalogById } from '../src/data/cars/cars.js'
-import { opponentCatalog } from '../src/data/opponents/opponents.js'
 import { trackCatalogById } from '../src/data/tracks/tracks.js'
 import { UPGRADE_CATEGORIES, upgradeCatalog } from '../src/data/upgrades/upgrades.js'
 import { simulateRun } from '../src/game/race/simulateRun.js'
@@ -16,7 +15,6 @@ const track = trackCatalogById.industrial_raceway
 const CLEAN_DRIVER = { reactionMs: 250, shiftRpm: 7650, nitrousBursts: 4 }
 const time = (car: (typeof carCatalog)[number], levels: UpgradeLevels = {}): number =>
   simulateRun({ car: tuneCar(car, levels), track }, CLEAN_DRIVER).finishMs ?? Number.POSITIVE_INFINITY
-const FULL: UpgradeLevels = Object.fromEntries(UPGRADE_CATEGORIES.map((c) => [c, upgradeCatalog[c].length]))
 
 const resetStores = (): void => {
   usePlayerStore.setState(usePlayerStore.getInitialState(), true)
@@ -54,13 +52,6 @@ describe('tuning', () => {
     }
   })
 
-  it('still rewards driving: a fully built car loses to the champion if driven badly', () => {
-    const car = carCatalogById.starter_hatch
-    const champion = simulateRun({ car, track }, opponentCatalog.at(-1)!).finishMs ?? 0
-    const sloppy = { reactionMs: 1500, shiftRpm: 5000, nitrousBursts: 0 }
-    expect(simulateRun({ car: tuneCar(car, FULL), track }, sloppy).finishMs).toBeGreaterThan(champion)
-  })
-
   it('describes parts by what they change', () => {
     expect(describeModifiers({ horsepower: 1.08 })).toBe('+8% power')
     expect(describeModifiers({ dragMultiplier: 0.95, weightKg: 0.96 })).toBe('-4% weight, -5% drag')
@@ -90,6 +81,7 @@ describe('buying an upgrade', () => {
   it('stops charging once every stage is fitted', () => {
     const total = upgradeCatalog.engine.reduce((sum, { cost }) => sum + cost, 0)
     usePlayerStore.setState({ cash: total * 2 })
+    useGarageStore.getState().addCar('bolt_coupe')
     for (const _stage of upgradeCatalog.engine) expect(purchaseUpgrade('bolt_coupe', 'engine')).toBe('fitted')
     expect(purchaseUpgrade('bolt_coupe', 'engine')).toBe('fullyUpgraded')
     expect(usePlayerStore.getState().cash).toBe(total)
@@ -100,6 +92,7 @@ describe('saving upgrades', () => {
   it('keeps fitted parts after a restart', () => {
     const storage = createStorage()
     const session = startPersistence(storage)
+    useGarageStore.getState().addCar('bolt_coupe')
     purchaseUpgrade('bolt_coupe', 'traction')
     session.stop()
     resetStores()

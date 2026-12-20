@@ -1,8 +1,9 @@
 import { carCatalogById, type CarId } from '../../data/cars/cars.js'
 import type { UpgradeCategory } from '../../data/upgrades/upgrades.js'
+import { getRefillCost } from '../../game/economy/nitrousRefill.js'
 import { getNextUpgrade } from '../../game/upgrades/tuning.js'
 
-import { useGarageStore } from './garageStore.js'
+import { getNitrousCharge, useGarageStore } from './garageStore.js'
 import { usePlayerStore } from './playerStore.js'
 
 export type PurchaseResult = 'bought' | 'alreadyOwned' | 'notEnoughCash'
@@ -28,4 +29,17 @@ export const purchaseUpgrade = (carId: CarId, category: UpgradeCategory): Upgrad
   if (!usePlayerStore.getState().spendCash(upgrade.cost)) return 'notEnoughCash'
   garage.fitNextUpgrade(carId, category)
   return 'fitted'
+}
+
+export type RefillResult = 'refilled' | 'carNotOwned' | 'alreadyFull' | 'notEnoughCash'
+
+/** Fills one car's nitrous bottle to the top. Changes nothing if the sale fails. */
+export const refillNitrous = (carId: CarId): RefillResult => {
+  const garage = useGarageStore.getState()
+  if (!garage.ownedCarIds.includes(carId)) return 'carNotOwned'
+  const cost = getRefillCost(getNitrousCharge(garage, carId))
+  if (cost === 0) return 'alreadyFull'
+  if (!usePlayerStore.getState().spendCash(cost)) return 'notEnoughCash'
+  garage.setNitrousCharge(carId, 1)
+  return 'refilled'
 }

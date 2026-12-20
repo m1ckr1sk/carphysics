@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 
+import type { CarId } from '../../data/cars/cars'
 import { starterTrackId, trackCatalogById, type TrackDefinition, type TrackId } from '../../data/tracks/tracks'
-import { carCatalogById } from '../../data/cars/cars'
 import type { OpponentDefinition } from '../../data/opponents/opponents'
-import { drawForm } from '../../game/ai/opponent'
+import { drawForm, getRivalCar } from '../../game/ai/opponent'
 import type { Promotion } from '../../game/league/ladder'
 import { createPlaceholderRaceEngineBridge } from '../../game/race/raceEngineBridge'
 import { decideRace, type RaceOutcome } from '../../game/race/raceOutcome'
@@ -12,6 +12,7 @@ import { createStartSequence } from '../../game/race/startSequence'
 import type { RaceStatus, RaceTelemetry } from '../../game/race/types'
 import type { TunedCar } from '../../game/upgrades/tuning'
 
+import { useGarageStore } from './garageStore'
 import { useLeagueStore } from './leagueStore'
 import { usePlayerStore } from './playerStore'
 
@@ -28,7 +29,7 @@ interface RaceStoreState {
   outcome: RaceOutcome | null
   /** Ladder progress earned by this race, if any. */
   promotion: Promotion | null
-  stageRace: (car: TunedCar, track: TrackDefinition, opponent: OpponentDefinition) => void
+  stageRace: (car: TunedCar, track: TrackDefinition, opponent: OpponentDefinition, nitrousCharge: number) => void
   setSelectedTrack: (trackId: TrackId) => void
   setThrottlePressed: (isPressed: boolean) => void
   triggerShift: () => void
@@ -39,6 +40,14 @@ interface RaceStoreState {
 const raceEngine = createPlaceholderRaceEngineBridge()
 let frameHandle: number | null = null
 let frameTimestamp = 0
+/** The car in the current race, so its bottle can be put back in the garage. */
+let racingCarId: CarId | null = null
+
+/** Nitrous used in a race stays used, even if the player leaves before the finish. */
+const returnNitrous = (charge: number): void => {
+  if (racingCarId !== null) useGarageStore.getState().setNitrousCharge(racingCarId, charge)
+  racingCarId = null
+}
 
 const stopFrameLoop = (): void => {
   if (frameHandle !== null) {
@@ -68,6 +77,7 @@ const beginFrameLoop = (
       if (opponent) {
         const outcome = decideRace(telemetry, opponentRun?.finishMs ?? null, lengthMeters, opponent)
         usePlayerStore.getState().recordRace(outcome)
+        returnNitrous(telemetry.nitrousCharge)
         const promotion = outcome.won ? useLeagueStore.getState().recordWin(opponent.id) : null
         set({ telemetry, status, outcome, promotion })
       }
@@ -102,10 +112,10 @@ export const useRaceStore = create<RaceStoreState>((set, get) => ({
   setSelectedTrack: (trackId) => {
     set({ selectedTrackId: trackId })
   },
-  stageRace: (car, track, opponent) => {
-    // Rivals drive the factory version, so upgrades are the player's advantage.
-    const opponentRun = simulateRun({ car: carCatalogById[car.id], track }, drawForm(opponent))
-    const telemetry = raceEngine.stageRace({ car, track, startSequence: createStartSequence() })
+  stageRace: (car, track, opponent, nitrousCharge) => {
+    racingCarId = car.id
+    const opponentRun = simulateRun({ car: getRivalCar(opponent), track }, drawForm(opponent))
+    const telemetry = raceEngine.stageRace({ car, track, nitrousCharge, startSequence: createStartSequence() })
     set({
       status: raceEngine.getStatus(),
       telemetry,
@@ -135,6 +145,7 @@ export const useRaceStore = create<RaceStoreState>((set, get) => ({
   },
   stopRace: () => {
     stopFrameLoop()
+    returnNitrous(raceEngine.getTelemetry().nitrousCharge)
     const telemetry = raceEngine.reset()
     set({
       status: raceEngine.getStatus(),

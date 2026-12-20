@@ -296,6 +296,47 @@ button {
   height: 40px;
 }
 
+/* Nitrous bottle */
+.nitrous-bay {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 18px 22px;
+}
+
+.nitrous-bay h2 {
+  color: var(--silver);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.nitrous-bay p {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22px;
+}
+
+.nitrous-bay strong {
+  color: var(--nitrous);
+}
+
+.nitrous-bay .led-bar {
+  margin-top: 4px;
+}
+
+.nitrous-bay__control {
+  grid-column: 1 / -1;
+}
+
+.nitrous-bay__control > .garage-button {
+  width: 100%;
+}
+
+.warning {
+  color: var(--orange);
+}
+
 /* League ladder */
 .rival-ladder {
   padding: 8px 18px 12px;
@@ -305,6 +346,60 @@ button {
   color: var(--silver);
   font-size: 21px;
   font-weight: 400;
+}
+
+.ladder-rank {
+  margin-top: 6px;
+}
+
+.ladder-rank summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 10px;
+  border: var(--px) solid var(--ink);
+  background: var(--gunmetal-dark);
+  font-size: 20px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ladder-rank summary::-webkit-details-marker {
+  display: none;
+}
+
+.ladder-rank[open] summary {
+  background: var(--ink);
+}
+
+.ladder-rank summary:focus-visible {
+  outline: var(--px) solid var(--chrome);
+}
+
+.ladder-rank .rank-tag {
+  width: 96px;
+  margin: 0;
+  text-align: center;
+}
+
+.matchup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.matchup .info-card {
+  padding: 18px 14px;
+}
+
+.matchup .info-card p {
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.matchup small {
+  display: block;
 }
 
 .rival-ladder ol {
@@ -317,7 +412,7 @@ button {
 
 .rung {
   display: grid;
-  grid-template-columns: 84px 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: 10px;
   width: 100%;
@@ -333,15 +428,14 @@ button {
   text-align: left;
 }
 
-.rung .rank-tag {
-  grid-row: span 2;
-  margin: 0;
-  padding: 4px 0;
-  text-align: center;
+.rung__name {
+  text-align: left;
 }
 
-.rung__name {
-  grid-row: span 2;
+.rung__car {
+  color: var(--silver);
+  font-size: 18px;
+  text-align: left;
 }
 
 .rung__prize {

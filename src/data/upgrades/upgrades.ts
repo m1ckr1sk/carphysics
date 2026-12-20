@@ -1,6 +1,9 @@
 export const UPGRADE_CATEGORIES = ['engine', 'traction', 'transmission', 'nitrous', 'aerodynamics'] as const
 export type UpgradeCategory = (typeof UPGRADE_CATEGORIES)[number]
 
+/** Stages fitted in each area. A missing area is still factory standard. */
+export type UpgradeLevels = Partial<Record<UpgradeCategory, number>>
+
 /** Multipliers on the factory figures. 1.08 means 8% more, 0.94 means 6% less. */
 export interface UpgradeModifiers {
   horsepower?: number

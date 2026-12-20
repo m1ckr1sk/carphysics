@@ -46,6 +46,7 @@ describe('save game', () => {
     const { storage } = createStorage()
     start(storage)
     usePlayerStore.getState().addCash(5166)
+    useGarageStore.getState().addCar('bolt_coupe')
     useGarageStore.getState().selectCar('bolt_coupe')
 
     restartGame()
@@ -54,6 +55,13 @@ describe('save game', () => {
 
     expect(usePlayerStore.getState().cash).toBe(11366)
     expect(useGarageStore.getState().selectedCarId).toBe('bolt_coupe')
+  })
+
+  it('starts a new game with only the starter car, but leaves cars in older saves alone', () => {
+    expect(useGarageStore.getState().ownedCarIds).toEqual(['starter_hatch'])
+    const garage = { ownedCarIds: ['starter_hatch', 'bolt_coupe'], selectedCarId: 'bolt_coupe' }
+    start(createStorage(saveWith({ cash: 6200 }, garage)).storage)
+    expect(useGarageStore.getState()).toMatchObject(garage)
   })
 
   it('repairs bad fields without losing good ones', () => {

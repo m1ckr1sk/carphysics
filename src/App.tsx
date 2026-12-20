@@ -9,11 +9,11 @@ import { GarageScreen } from './ui/screens/GarageScreen'
 import { HomeScreen } from './ui/screens/HomeScreen'
 import { RacePrepScreen } from './ui/screens/RacePrepScreen'
 import { RaceScreen } from './ui/screens/RaceScreen'
-import { useGarageStore } from './ui/stores/garageStore'
+import { getNitrousCharge, useGarageStore } from './ui/stores/garageStore'
 import { useLeagueStore } from './ui/stores/leagueStore'
 import { useNavigationStore } from './ui/stores/navigationStore'
 import { usePlayerStore } from './ui/stores/playerStore'
-import { purchaseCar, purchaseUpgrade } from './ui/stores/purchases'
+import { purchaseCar, purchaseUpgrade, refillNitrous } from './ui/stores/purchases'
 import { useRaceStore } from './ui/stores/raceStore'
 
 const App = () => {
@@ -23,6 +23,7 @@ const App = () => {
   const selectedCarId = useGarageStore((state) => state.selectedCarId)
   const ownedCarIds = useGarageStore((state) => state.ownedCarIds)
   const upgradeLevels = useGarageStore((state) => state.upgradeLevels[selectedCarId])
+  const nitrousCharge = useGarageStore((state) => getNitrousCharge(state, selectedCarId))
   const selectCar = useGarageStore((state) => state.selectCar)
 
   const cash = usePlayerStore((state) => state.cash)
@@ -63,7 +64,7 @@ const App = () => {
     }
 
     if (action.type === 'startRace') {
-      stageRace(selectedCar, selectedTrack, nextRival)
+      stageRace(selectedCar, selectedTrack, nextRival, nitrousCharge)
       setCurrentScreen('race')
       return
     }
@@ -99,6 +100,7 @@ const App = () => {
           config={screenConfig}
           selectedCar={selectedCar}
           selectedTrack={selectedTrack}
+          nitrousCharge={nitrousCharge}
           onAction={handleAction}
         />
       )}
@@ -114,6 +116,8 @@ const App = () => {
           onSelectCar={selectCar}
           onBuyCar={purchaseCar}
           onBuyUpgrade={(category) => purchaseUpgrade(selectedCarId, category)}
+          nitrousCharge={nitrousCharge}
+          onRefillNitrous={() => refillNitrous(selectedCarId)}
           onAction={handleAction}
         />
       )}

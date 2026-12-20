@@ -28,6 +28,8 @@ export interface RaceStartConfig {
   track: TrackDefinition
   /** Lights shown before the race runs. Without one, the race runs at once. */
   startSequence?: StartSequence
+  /** Bottle level at the start, from 0 to 1. Full if not given. */
+  nitrousCharge?: number
 }
 
 export interface RaceEngineBridge {

@@ -9,16 +9,20 @@ interface GarageStoreState {
   selectedCarId: CarId
   /** Parts belong to the car they were fitted to. */
   upgradeLevels: Partial<Record<CarId, UpgradeLevels>>
+  /** Nitrous left in each car's bottle, from 0 to 1. A car not listed has a full bottle. */
+  nitrousCharge: Partial<Record<CarId, number>>
   selectCar: (carId: CarId) => void
   addCar: (carId: CarId) => void
   /** Fits the next stage. Payment is handled by the purchase. */
   fitNextUpgrade: (carId: CarId, category: UpgradeCategory) => void
+  setNitrousCharge: (carId: CarId, charge: number) => void
 }
 
 export const useGarageStore = create<GarageStoreState>((set, get) => ({
-  ownedCarIds: [starterCarId, 'bolt_coupe'],
+  ownedCarIds: [starterCarId],
   selectedCarId: starterCarId,
   upgradeLevels: {},
+  nitrousCharge: {},
   selectCar: (carId) => {
     const isOwned = get().ownedCarIds.includes(carId)
     if (!isOwned) {
@@ -33,6 +37,9 @@ export const useGarageStore = create<GarageStoreState>((set, get) => ({
       set({ ownedCarIds: [...ownedCarIds, carId] })
     }
   },
+  setNitrousCharge: (carId, charge) => {
+    set(({ nitrousCharge }) => ({ nitrousCharge: { ...nitrousCharge, [carId]: Math.min(1, Math.max(0, charge)) } }))
+  },
   fitNextUpgrade: (carId, category) => {
     set(({ upgradeLevels }) => {
       const levels = upgradeLevels[carId] ?? {}
@@ -42,3 +49,6 @@ export const useGarageStore = create<GarageStoreState>((set, get) => ({
     })
   },
 }))
+
+export const getNitrousCharge = (state: Pick<GarageStoreState, 'nitrousCharge'>, carId: CarId): number =>
+  state.nitrousCharge[carId] ?? 1

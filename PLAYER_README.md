@@ -67,7 +67,7 @@ The current prototype is designed for mobile-first play using on-screen buttons:
 
 - Hold the throttle button to accelerate.
 - Tap the shift button when the engine reaches the correct RPM.
-- Tap nitrous when the nitrous meter is charged. It gives a short burst of extra power, but only while you hold the throttle.
+- Tap nitrous for a short burst of extra power, but only while you hold the throttle. Each burst uses a fifth of the bottle, and the bottle does not refill during a race.
 
 On a computer, drive with the keyboard:
 
@@ -81,16 +81,18 @@ The current UI is touch-friendly and works well on phones and tablets. With a mo
 
 ### 4. Race goal
 
-Beat your rival to the end of the quarter mile. Rivals always drive the factory version of your model, so you win by driving better or by fitting upgrades.
+Beat your rival to the end of the quarter mile. Each rival has their own car, upgrades and driving skill, and all three improve as you climb.
 
-The league ladder has four ranks. Beat a rival to unlock the next one. You can go back and race anyone you have already beaten.
+The league ladder has 12 rivals in four ranks. Beat a rival to unlock the next one. You can go back and race anyone you have already beaten. On the race prep screen, tap a rank to see its rivals.
 
-| Rank | Winner's cash | Reputation |
-| --- | --- | --- |
-| Rookie | Basic purse | +5 |
-| Club | 1.5x | +10 |
-| Pro | 2x | +20 |
-| Champion | 3x | +40 |
+| Rank | Rivals | Cars | Winner's cash | Reputation |
+| --- | --- | --- | --- | --- |
+| Rookie | Sparks Malone, Dex Rivet, Mags Ferro | Starter Hatch | 1x to 1.25x | +5 to +8 |
+| Club | Nico Brandt, Queenie Sharp, Greta Volt | Starter Hatch, then Bolt Coupe | 1.5x to 1.8x | +10 to +15 |
+| Pro | Otto Krank, Vera Blitz, Iron Tanaka | Bolt Coupe | 2x to 2.5x | +20 to +30 |
+| Champion | Baron Sludge, Silk Marchetti, Duchess Krane | Night Stallion | 3x to 4x | +40 to +75 |
+
+Race prep compares your car with your rival's and shows the time they usually run. Their reactions vary a little, so that time does too. If you cannot match it, fit upgrades, buy a faster car, or race a beaten rival again for cash.
 
 Your opponent runs in the far lane. The red marker on the progress bar shows where they are. If they leave the screen, a plate shows how far ahead (red) or behind (green) they are.
 
@@ -109,9 +111,15 @@ After the run:
 
 - see whether you won, by how much, and how to improve
 - collect your cash. The loser still earns 55% of the basic purse, whoever they raced
-- buy a new car in the garage once you have the cash. Cars you cannot afford yet show as silhouettes with the amount you still need
+- buy a new car in the garage once you have the cash. You start with the Starter Hatch. Cars you cannot afford yet show as silhouettes with the amount you still need
 - fit upgrades to your selected car in the garage
 - race again to keep progressing
+
+#### Nitrous
+
+Each car has its own nitrous bottle. Gas you use is gone, even if you leave a race early, so top up in the garage between races. A refill costs $250 for each burst's worth of gas, or $1,250 for an empty bottle. Race prep shows how much your bottle holds. New cars come with a full bottle.
+
+Your rivals bring their own nitrous.
 
 #### Upgrades
 
@@ -135,7 +143,7 @@ The speaker button, on the home screen and during races, steps through music and
 
 ### 7. Saving
 
-The game saves automatically in your browser: cash, reputation, win/loss record, ladder progress, owned cars, fitted upgrades and selected car. There is no save button.
+The game saves automatically in your browser: cash, reputation, win/loss record, ladder progress, owned cars, fitted upgrades, nitrous left in each bottle and selected car. There is no save button.
 
 - The save belongs to one browser on one device. It does not follow you elsewhere.
 - Clearing site data, or playing in a private window, loses the save.

@@ -4,11 +4,11 @@ import {
   upgradeCatalog,
   type UpgradeCategory,
   type UpgradeDefinition,
+  type UpgradeLevels,
   type UpgradeModifiers,
 } from '../../data/upgrades/upgrades.js'
 
-/** Stages fitted in each area. A missing area is still factory standard. */
-export type UpgradeLevels = Partial<Record<UpgradeCategory, number>>
+export type { UpgradeLevels }
 
 export interface TunedCar extends CarDefinition, Required<CarPerformance> {
   upgradeLevels: UpgradeLevels
@@ -16,6 +16,9 @@ export interface TunedCar extends CarDefinition, Required<CarPerformance> {
 
 export const getNextUpgrade = (levels: UpgradeLevels, category: UpgradeCategory): UpgradeDefinition | null =>
   upgradeCatalog[category][levels[category] ?? 0] ?? null
+
+export const countStages = (levels: UpgradeLevels): number =>
+  Object.values(levels).reduce((total, level) => total + level, 0)
 
 const getFittedUpgrades = (levels: UpgradeLevels): readonly UpgradeDefinition[] =>
   UPGRADE_CATEGORIES.flatMap((category) => upgradeCatalog[category].slice(0, levels[category] ?? 0))

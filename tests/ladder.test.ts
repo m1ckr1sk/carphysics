@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { opponentCatalog } from '../src/data/opponents/opponents.js'
-import { getCurrentRival, getLadder, isChampion } from '../src/game/league/ladder.js'
+import { getCurrentRival, getLadder, getPromotion, groupByRank, isChampion } from '../src/game/league/ladder.js'
 import { SAVE_KEY } from '../src/services/save/saveGame.js'
 import { useLeagueStore } from '../src/ui/stores/leagueStore.js'
 import { startPersistence } from '../src/ui/stores/persistence.js'
@@ -15,7 +15,7 @@ afterEach(reset)
 
 describe('league ladder', () => {
   it('starts with only the first rival open', () => {
-    expect(getLadder([]).map(({ state }) => state)).toEqual(['open', 'locked', 'locked', 'locked'])
+    expect(getLadder([]).map(({ state }) => state)).toEqual(['open', ...ids.slice(1).map(() => 'locked')])
     expect(current()).toBe(rookie)
   })
 
@@ -50,6 +50,22 @@ describe('league ladder', () => {
   it('does not let the player pick a locked rival', () => {
     league().pickRival(pro)
     expect(current()).toBe(rookie)
+  })
+
+  it('groups rivals by rank without changing their order', () => {
+    const groups = groupByRank(getLadder([rookie]))
+    expect(groups.flatMap(({ rungs }) => rungs.map(({ opponent }) => opponent.id))).toEqual(ids)
+    expect(groups.map(({ rungs }) => rungs.length)).toEqual([3, 3, 3, 3])
+    expect(groups.map(({ beatenCount }) => beatenCount)).toEqual([1, 0, 0, 0])
+    expect(groups.map(({ isLocked }) => isLocked)).toEqual([false, true, true, true])
+  })
+
+  it('keeps wins from before rivals were added, and sends the player to the gaps', () => {
+    const oldSave = ['sparks_malone', 'greta_volt']
+    expect(getCurrentRival(oldSave, null).id).toBe('dex_rivet')
+    expect(getLadder(oldSave).find(({ opponent }) => opponent.id === 'greta_volt')?.state).toBe('beaten')
+    const beforeGreta = [...oldSave, 'dex_rivet', 'mags_ferro', 'nico_brandt']
+    expect(getPromotion(beforeGreta, 'queenie_sharp')).toMatchObject({ opponent: { id: 'otto_krank' } })
   })
 
   it('is saved, ignores unknown rivals, and loads saves made before the ladder', () => {

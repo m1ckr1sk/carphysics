@@ -22,6 +22,7 @@ export interface GarageSave {
   ownedCarIds: readonly CarId[]
   selectedCarId: CarId
   upgradeLevels: Partial<Record<CarId, UpgradeLevels>>
+  nitrousCharge: Partial<Record<CarId, number>>
 }
 
 export interface LeagueSave {
@@ -63,6 +64,7 @@ export const serializeSave = ({ player, garage, league, audio }: SaveData): stri
       ownedCarIds: garage.ownedCarIds,
       selectedCarId: garage.selectedCarId,
       upgradeLevels: garage.upgradeLevels,
+      nitrousCharge: garage.nitrousCharge,
     },
     league: { beatenRivalIds: league.beatenRivalIds },
     audio: { mode: audio.mode },
@@ -74,6 +76,9 @@ const readPlayer = (raw: JsonObject, defaults: PlayerSave): PlayerSave => ({
   wins: readCount(raw.wins, defaults.wins),
   losses: readCount(raw.losses, defaults.losses),
 })
+
+const readFraction = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1
 
 const readUpgradeLevels = (raw: unknown): UpgradeLevels => {
   if (!isObject(raw)) return {}
@@ -91,7 +96,10 @@ const readGarage = (raw: unknown, defaults: GarageSave): GarageSave => {
   // Saves made before upgrades existed have none fitted.
   const savedLevels = isObject(raw.upgradeLevels) ? raw.upgradeLevels : {}
   const upgradeLevels = Object.fromEntries(ownedCarIds.map((id) => [id, readUpgradeLevels(savedLevels[id])]))
-  return { ownedCarIds, selectedCarId, upgradeLevels }
+  // Saves made before nitrous cost money have full bottles.
+  const savedCharge = isObject(raw.nitrousCharge) ? raw.nitrousCharge : {}
+  const nitrousCharge = Object.fromEntries(ownedCarIds.map((id) => [id, readFraction(savedCharge[id])]))
+  return { ownedCarIds, selectedCarId, upgradeLevels, nitrousCharge }
 }
 
 /** Saves made before the ladder existed have no league section, so they start at the bottom. */

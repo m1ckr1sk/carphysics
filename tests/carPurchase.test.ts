@@ -28,7 +28,7 @@ describe('buying a car', () => {
     expect(purchaseCar('night_stallion')).toBe('notEnoughCash')
     expect(usePlayerStore.getState().cash).toBe(PRICE - 1)
     expect(useGarageStore.getState()).toMatchObject({
-      ownedCarIds: ['starter_hatch', 'bolt_coupe'],
+      ownedCarIds: ['starter_hatch'],
       selectedCarId: 'starter_hatch',
     })
   })

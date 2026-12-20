@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { carCatalog, carCatalogById } from '../src/data/cars/cars.js'
+import { carCatalogById } from '../src/data/cars/cars.js'
 import { opponentCatalog } from '../src/data/opponents/opponents.js'
 import { trackCatalogById } from '../src/data/tracks/tracks.js'
-import { drawForm } from '../src/game/ai/opponent.js'
+import { drawForm, projectRivalMs } from '../src/game/ai/opponent.js'
 import { createTelemetry } from '../src/game/race/raceEngineBridge.js'
 import { decideRace } from '../src/game/race/raceOutcome.js'
 import { sampleRun, simulateRun } from '../src/game/race/simulateRun.js'
+import { tuneCar } from '../src/game/upgrades/tuning.js'
 import { usePlayerStore } from '../src/ui/stores/playerStore.js'
 
 const track = trackCatalogById.industrial_raceway
@@ -42,11 +43,41 @@ describe('rival runs', () => {
     expect(stopped.speedKph).toBeLessThan(1)
   })
 
-  it.each(carCatalog)('get faster by rank in $name, and all can be beaten', (entry) => {
-    const times = opponentCatalog.map((opponent) => finish(entry, opponent))
-    expect(times).toEqual([...times].sort((a, b) => b - a))
-    const sharpPlayer = finish(entry, { reactionMs: 250, shiftRpm: 7650, nitrousBursts: 6 })
-    expect(sharpPlayer).toBeLessThan(Math.min(...times))
+  const averageTimes = opponentCatalog.map((opponent) => projectRivalMs(opponent, track) ?? Number.POSITIVE_INFINITY)
+
+  it('get faster on every rung, in even steps', () => {
+    averageTimes.slice(1).forEach((time, index) => {
+      const step = (averageTimes[index] ?? 0) - time
+      expect(step, opponentCatalog[index + 1]?.name).toBeGreaterThan(300)
+      expect(step, opponentCatalog[index + 1]?.name).toBeLessThan(1200)
+    })
+  })
+
+  it('never get worse at driving, and need better cars, as rank rises', () => {
+    const tiers = opponentCatalog.map(({ carId }) => carCatalogById[carId].tier)
+    expect(tiers).toEqual([...tiers].sort((a, b) => a - b))
+    opponentCatalog.slice(1).forEach((opponent, index) => {
+      const below = opponentCatalog[index] ?? opponent
+      expect(opponent.reactionMs).toBeLessThan(below.reactionMs)
+      expect(opponent.shiftRpm).toBeGreaterThanOrEqual(below.shiftRpm)
+    })
+  })
+
+  it('start within reach of a new player and end needing both a built car and good driving', () => {
+    const good = { reactionMs: 350, shiftRpm: 7700, nitrousBursts: 4 }
+    const casual = { reactionMs: 500, shiftRpm: 7000, nitrousBursts: 2 }
+    const champion = averageTimes.at(-1) ?? 0
+    const factory = carCatalogById.night_stallion
+    const built = tuneCar(factory, { engine: 3, traction: 3, transmission: 3, nitrous: 3, aerodynamics: 3 })
+    expect(finish(car, casual)).toBeLessThan(averageTimes[0] ?? 0)
+    expect(finish(factory, good)).toBeGreaterThan(champion)
+    expect(finish(built, casual)).toBeGreaterThan(champion)
+    expect(finish(built, good)).toBeLessThan(champion)
+  })
+
+  it('each have their own name and paint', () => {
+    expect(new Set(opponentCatalog.map(({ name }) => name)).size).toBe(opponentCatalog.length)
+    expect(new Set(opponentCatalog.map(({ livery }) => livery.id)).size).toBe(opponentCatalog.length)
   })
 })
 

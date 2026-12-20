@@ -17,7 +17,7 @@ export interface RaceSnapshot {
   outcome: RaceOutcome | null
 }
 
-/** A nitrous press takes a fifth of the bottle at once. Recharging only ever adds. */
+/** A nitrous press takes a fifth of the bottle at once. Nothing else lowers it. */
 const NITROUS_DROP = 0.1
 
 /** Works out which one-shot sounds a change in the race should trigger. */

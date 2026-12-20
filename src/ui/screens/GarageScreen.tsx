@@ -13,6 +13,7 @@ import { CarCard } from '../components/CarCard'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { WorkshopShowcase } from '../components/Showcase'
 import { SpecMeter } from '../components/SpecMeter'
+import { NitrousBay } from '../components/NitrousBay'
 import { UpgradeShop } from '../components/UpgradeShop'
 import { formatCash, formatSeconds } from '../format'
 
@@ -26,6 +27,8 @@ interface GarageScreenProps {
   onSelectCar: (carId: CarId) => void
   onBuyCar: (carId: CarId) => void
   onBuyUpgrade: (category: UpgradeCategory) => void
+  nitrousCharge: number
+  onRefillNitrous: () => void
   onAction: (action: ScreenActionConfig) => void
 }
 
@@ -39,6 +42,8 @@ export const GarageScreen = ({
   onSelectCar,
   onBuyCar,
   onBuyUpgrade,
+  nitrousCharge,
+  onRefillNitrous,
   onAction,
 }: GarageScreenProps) => {
   const factorySpecs = getCarSpecs(carCatalogById[selectedCar.id])
@@ -73,6 +78,8 @@ export const GarageScreen = ({
           <strong>{formatCash(cash)}</strong>
         </p>
       </div>
+
+      <NitrousBay key={`nitrous-${selectedCar.id}`} car={selectedCar} charge={nitrousCharge} cash={cash} onRefill={onRefillNitrous} />
 
       <UpgradeShop key={selectedCar.id} car={selectedCar} cash={cash} onBuy={onBuyUpgrade} />
 

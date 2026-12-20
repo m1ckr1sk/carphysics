@@ -64,7 +64,7 @@ export const RaceScreen = ({
         status={raceStatus}
         throttlePressed={throttlePressed}
         trackLengthMeters={selectedTrack.lengthMeters}
-        rival={{ livery: opponent.livery, run: opponentRun }}
+        rival={{ ...opponent, run: opponentRun }}
       />
       <SoundButton />
       {outcome ? (
